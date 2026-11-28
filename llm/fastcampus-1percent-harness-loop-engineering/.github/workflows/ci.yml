@@ -27,8 +27,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm db:generate
+        env:
+          DATABASE_URL: file:./dev.db
+
       - name: Run ESLint
         run: pnpm lint
 
       - name: Run Vitest
-        run: pnpm exec vitest run --passWithNoTests
+        run: pnpm test:run
