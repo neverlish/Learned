@@ -1,6 +1,12 @@
 allowBuilds:
+  "@prisma/engines": true
+  better-sqlite3: true
+  prisma: true
   sharp: true
   unrs-resolver: true
 onlyBuiltDependencies:
+  - "@prisma/engines"
+  - better-sqlite3
+  - prisma
   - sharp
   - unrs-resolver
