@@ -50,6 +50,13 @@ next-env.d.ts
 
 # claude code
 .claude/
+!.claude/
+.claude/*
+!.claude/agents/
+!.claude/agents/frontend-qa.md
+!.claude/skills/
+!.claude/skills/frontend-qa/
+!.claude/skills/frontend-qa/SKILL.md
 
 
 .pnpm-store
