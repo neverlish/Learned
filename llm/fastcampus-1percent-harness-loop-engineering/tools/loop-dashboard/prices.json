@@ -1,0 +1,10 @@
+{
+  "krwPerUsd": null,
+  "models": {
+    "gpt-6-luna": { "inputUsdPerMtok": null, "outputUsdPerMtok": null },
+    "gpt-6-luna medium": { "inputUsdPerMtok": null, "outputUsdPerMtok": null },
+    "claude-opus-5": { "inputUsdPerMtok": 5, "outputUsdPerMtok": 25 },
+    "claude-sonnet-5": { "inputUsdPerMtok": 2, "outputUsdPerMtok": 10 },
+    "claude-haiku-4-5": { "inputUsdPerMtok": 1, "outputUsdPerMtok": 5 }
+  }
+}
