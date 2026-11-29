@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f5f4ef;
+  --foreground: #242820;
+  --surface: #fffefa;
+  --image-surface: #eeede7;
+  --muted: #74786e;
+  --line: #e5e3da;
+  --accent: #526548;
+  --accent-soft: #e9ede5;
+  --card-radius: 22px;
+  --font-body: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-image-surface: var(--image-surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --radius-card: var(--card-radius);
+  --font-sans: var(--font-body);
+  --font-serif: "Noto Serif KR", "Batang", Georgia, serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
