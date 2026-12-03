@@ -1,0 +1,5 @@
+# Tiny Mall Semantic Layer 의존성
+# uv를 사용하여 설치: uv pip install -r requirements.txt
+
+# Python 표준 라이브러리만 사용 (외부 의존성 없음)
+# sqlite3는 Python 표준 라이브러리에 포함됨
