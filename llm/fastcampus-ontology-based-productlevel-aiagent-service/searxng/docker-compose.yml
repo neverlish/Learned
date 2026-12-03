@@ -1,0 +1,94 @@
+# SearXNG 스택 - 프로덕션 Docker Compose
+# 서비스: searxng (검색), valkey (캐시/세션)
+#
+# 사용법:
+#   cp .env.example .env && docker-compose up -d
+#
+# 헬스 체크:
+#   curl http://localhost:8888/healthz        # SearXNG
+#   docker exec searxng-valkey valkey-cli ping # Valkey
+
+networks:
+  # 격리된 네트워크 — 서비스 간 통신은 서비스 이름으로 수행
+  searxng-network:
+    driver: bridge
+
+volumes:
+  # Valkey 영구 데이터 (재시작 후에도 캐시 유지)
+  searxng-cache:
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Valkey — Redis 호환 인메모리 저장소
+  # 용도: SearXNG 세션 저장, 검색 결과 캐싱
+  # ---------------------------------------------------------------------------
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: searxng-valkey
+    restart: unless-stopped
+    command: >
+      valkey-server
+      --save 60 1
+      --loglevel warning
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - searxng-cache:/data
+    networks:
+      - searxng-network
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # SearXNG — 프라이버시 중심 메타 검색 엔진
+  # ---------------------------------------------------------------------------
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng-app
+    restart: unless-stopped
+    ports:
+      - "${SEARXNG_PORT:-8888}:8080"
+    environment:
+      # 검색 결과 및 robots.txt에 표시될 베이스 URL
+      SEARXNG_BASE_URL: "${SEARXNG_BASE_URL:-http://localhost:8888/}"
+      # Match the host port mapping and listen on the container network interface.
+      SEARXNG_PORT: "8080"
+      SEARXNG_BIND_ADDRESS: "0.0.0.0"
+      # Valkey 연결 문자열 (db 0: 세션/요청 제한용)
+      SEARXNG_REDIS_URL: "redis://valkey:6379/0"
+      # 보안을 위해 비루트 사용자로 실행
+      UWSGI_WORKERS: "${UWSGI_WORKERS:-4}"
+      UWSGI_THREADS: "${UWSGI_THREADS:-4}"
+      # 기존 이미지의 .pyc 캐시 무시 — 패치된 엔진이 반영되도록
+      PYTHONPYCACHEPREFIX: "/tmp/__pycache__"
+    volumes:
+      # 호스트의 ./config 디렉토리를 컨테이너 설정 경로에 바인드 마운트
+      # SearXNG가 기본 설정을 생성하고 편집 가능
+      - ./config:/etc/searxng
+      # 패치된 naver 엔진 (네이버 HTML 구조 변경 대응)
+      - ./config/naver.py:/usr/local/searxng/searx/engines/naver.py:ro
+      # 호스트의 ./data 디렉토리를 컨테이너 캐시 경로에 바인드 마운트
+      # 런타임 데이터 및 캐시 파일 저장
+      - ./data:/var/cache/searxng
+    depends_on:
+      valkey:
+        condition: service_healthy
+    networks:
+      - searxng-network
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
