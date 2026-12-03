@@ -1,0 +1,9 @@
+# Tiny Mall Semantic Extractor 의존성
+# uv를 사용하여 설치: uv pip install -r requirements.txt
+
+# 필수 라이브러리
+requests>=2.31.0          # HTTP 요청 (SearXNG API 호출)
+ollama>=0.1.0             # Ollama LLM API 클라이언트
+
+# 선택 라이브러리 (성능 개선)
+python-dotenv>=1.0.0      # 환경 변수 관리
