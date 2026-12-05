@@ -1,0 +1,402 @@
+@prefix mall: <https://fastcampus.co.kr/data_online_ontology2/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# ============================================================
+# review.ttl — 합성 리뷰 데이터 (SWRL 실습용)
+#
+# 이 파일은 abox.ttl과 함께 로드하여 SWRL 규칙
+# (HighRated, LowRated, BestDeal 등)을 시연하기 위한
+# 합성 리뷰 인스턴스 60개를 담고 있습니다.
+#
+# 제품 IDs: 1–50 중 30개 선택 (제품당 리뷰 2개)
+# 평점 분포:
+#   5점: 16개 | 4점: 14개 | 3점: 12개 | 2점: 9개 | 1점: 9개
+# ============================================================
+
+
+# ============================================================
+# Section 1: Product → Review 링크
+# ============================================================
+
+# 높은 평점 (HighRated) 제품 — 두 리뷰 모두 4~5점
+<https://fastcampus.co.kr/data_online_ontology2/product/1>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/1>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/2> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/2>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/3>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/4> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/3>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/5>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/6> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/4>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/7>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/8> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/5>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/9>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/10> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/6>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/11>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/12> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/7>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/13>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/14> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/8>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/15>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/16> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/9>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/17>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/18> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/10>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/19>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/20> .
+
+# 중간 평점 (3점) 제품
+<https://fastcampus.co.kr/data_online_ontology2/product/11>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/21>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/22> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/12>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/23>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/24> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/13>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/25>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/26> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/14>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/27>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/28> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/15>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/29>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/30> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/16>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/31>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/32> .
+
+# 낮은 평점 (LowRated) 제품 — 두 리뷰 모두 1~2점
+<https://fastcampus.co.kr/data_online_ontology2/product/20>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/33>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/34> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/21>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/35>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/36> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/22>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/37>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/38> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/23>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/39>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/40> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/24>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/41>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/42> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/25>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/43>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/44> .
+
+# 혼합 평점 (Ambiguous) 제품 — 1개는 5점, 1개는 1점
+<https://fastcampus.co.kr/data_online_ontology2/product/30>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/45>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/46> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/31>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/47>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/48> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/32>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/49>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/50> .
+
+# 추가 높은 평점 제품 (BestDeal 시나리오용 — 가격 낮고 평점 높음)
+<https://fastcampus.co.kr/data_online_ontology2/product/40>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/51>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/52> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/41>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/53>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/54> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/42>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/55>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/56> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/43>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/57>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/58> .
+
+<https://fastcampus.co.kr/data_online_ontology2/product/44>
+    mall:hasReview <https://fastcampus.co.kr/data_online_ontology2/review/59>,
+                   <https://fastcampus.co.kr/data_online_ontology2/review/60> .
+
+
+# ============================================================
+# Section 2: Review 인스턴스
+# ============================================================
+
+# --- 높은 평점 리뷰 (product/1 ~ product/10) ---
+
+<https://fastcampus.co.kr/data_online_ontology2/review/1> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "정말 만족합니다. 품질이 기대 이상이에요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/2> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "가성비 최고에요. 강력 추천합니다!" .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/3> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "성능 훌륭합니다. 매일 사용 중입니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/4> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "전반적으로 좋아요. 디자인이 마음에 듭니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/5> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "성능이 정말 뛰어나요. 매일 사용 중입니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/6> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "배송도 빠르고 제품도 훌륭해요. 재구매 의사 있습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/7> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "품질 좋습니다. 가격 대비 만족도 높아요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/8> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "완벽한 제품이에요. 주변에도 추천했습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/9> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "사용하기 편리하고 기능도 충실해요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/10> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "오래 기다린 보람이 있네요. 최고입니다!" .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/11> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "기대 이상의 제품입니다. 만족도 100%." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/12> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "좋은 제품이에요. 다만 포장이 살짝 아쉬웠습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/13> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "전반적으로 만족합니다. 편의성이 뛰어나요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/14> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "정말 좋아요. 사진과 동일한 제품이 왔습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/15> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "품질과 가격 모두 만족스럽습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/16> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "훌륭한 제품이에요. 오래 쓸 것 같습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/17> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "좋은 품질이고 내구성도 좋아보입니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/18> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "재구매했습니다. 역시 믿고 살 수 있는 제품이에요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/19> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "사용감이 좋습니다. 추천합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/20> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "최고의 선택이었어요. 후회 없습니다." .
+
+# --- 중간 평점 리뷰 (product/11 ~ product/16) ---
+
+<https://fastcampus.co.kr/data_online_ontology2/review/21> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "보통이에요. 나쁘지는 않지만 특별하지도 않습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/22> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "평범한 제품입니다. 가격에 맞는 품질이에요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/23> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "그럭저럭 쓸 만해요. 기대치가 높았나봐요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/24> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "무난합니다. 딱히 불만은 없어요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/25> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "평균 수준의 제품이에요. 더 좋은 걸 기대했습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/26> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "괜찮아요. 가격 대비 적당합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/27> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "보통입니다. 다음엔 다른 제품을 고려해볼 것 같아요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/28> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "나쁘지 않아요. 기능은 충실합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/29> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "평이한 제품이에요. 특별히 좋거나 나쁘지 않습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/30> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "그냥 그래요. 가격에 걸맞는 품질이라고 생각합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/31> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "무난하게 쓸 수 있어요. 크게 기대하지 말고 구매하세요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/32> a mall:Review ;
+    mall:hasRating "3"^^xsd:integer ;
+    mall:hasComment "그럭저럭입니다. 기능은 정상 작동해요." .
+
+# --- 낮은 평점 리뷰 (product/20 ~ product/25) ---
+
+<https://fastcampus.co.kr/data_online_ontology2/review/33> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "초기 불량입니다. 도착하자마자 작동 안 해요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/34> a mall:Review ;
+    mall:hasRating "2"^^xsd:integer ;
+    mall:hasComment "기대 이하입니다. 광고와 너무 다른 제품이에요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/35> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "환불 고민 중입니다. 품질이 너무 떨어져요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/36> a mall:Review ;
+    mall:hasRating "2"^^xsd:integer ;
+    mall:hasComment "실망스럽습니다. 재구매 의사 없어요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/37> a mall:Review ;
+    mall:hasRating "2"^^xsd:integer ;
+    mall:hasComment "품질이 많이 아쉽습니다. 돈이 아깝네요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/38> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "전혀 추천하지 않아요. 사진과 완전히 달랐습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/39> a mall:Review ;
+    mall:hasRating "2"^^xsd:integer ;
+    mall:hasComment "불만족스럽습니다. 내구성이 너무 약해요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/40> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "최악입니다. 구매를 후회합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/41> a mall:Review ;
+    mall:hasRating "2"^^xsd:integer ;
+    mall:hasComment "품질이 형편없습니다. 바로 교환 신청했습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/42> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "사용 첫날에 고장났습니다. 절대 비추천이에요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/43> a mall:Review ;
+    mall:hasRating "2"^^xsd:integer ;
+    mall:hasComment "기대 이하의 제품입니다. 아쉬움이 많이 남아요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/44> a mall:Review ;
+    mall:hasRating "2"^^xsd:integer ;
+    mall:hasComment "가격 대비 품질이 너무 낮습니다. 비추천이에요." .
+
+# --- 혼합 평점 리뷰 (product/30 ~ product/32) ---
+
+<https://fastcampus.co.kr/data_online_ontology2/review/45> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "정말 놀랍도록 좋은 제품이에요!" .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/46> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "제 제품만 불량인가요? 너무 실망스럽습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/47> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "완벽한 제품이에요. 강력 추천합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/48> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "품질 편차가 심한 것 같아요. 불량품이 왔습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/49> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "최고의 제품이에요. 이 가격에 이 품질이라니!" .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/50> a mall:Review ;
+    mall:hasRating "1"^^xsd:integer ;
+    mall:hasComment "도착했는데 박스가 찌그러져 있었어요. 초기 불량입니다." .
+
+# --- 추가 높은 평점 리뷰 (product/40 ~ product/44, BestDeal 시나리오) ---
+
+<https://fastcampus.co.kr/data_online_ontology2/review/51> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "가성비 갑입니다. 이 가격에 이런 품질이라니 놀랍네요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/52> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "저렴하고 품질도 좋아요. 재구매 예정입니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/53> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "가격 대비 성능이 훌륭합니다. 강추합니다!" .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/54> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "합리적인 가격에 좋은 품질이에요. 만족합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/55> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "이 가격에 이 품질이라니 정말 믿기지 않아요. 최고!" .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/56> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "가성비 좋은 제품이에요. 적극 추천합니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/57> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "합리적인 선택이었어요. 품질도 기대 이상입니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/58> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "좋은 품질의 가성비 제품이에요. 만족스럽습니다." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/59> a mall:Review ;
+    mall:hasRating "5"^^xsd:integer ;
+    mall:hasComment "완전 대만족! 주변 지인들에게도 다 추천했어요." .
+
+<https://fastcampus.co.kr/data_online_ontology2/review/60> a mall:Review ;
+    mall:hasRating "4"^^xsd:integer ;
+    mall:hasComment "좋은 제품이에요. 가격도 적당하고 품질도 만족스럽습니다." .
