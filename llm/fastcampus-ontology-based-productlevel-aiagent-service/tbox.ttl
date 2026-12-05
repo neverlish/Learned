@@ -1,0 +1,272 @@
+@prefix : <http://www.semanticweb.org/joykim/ontologies/2026/2/untitled-ontology-11/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <http://www.semanticweb.org/joykim/ontologies/2026/2/untitled-ontology-11/> .
+
+<https://fastcampus.co.kr/data_online_ontology2> rdf:type owl:Ontology .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  https://fastcampus.co.kr/data_online_ontology2#reviewInCategory
+:reviewInCategory rdf:type owl:ObjectProperty ;
+                  owl:propertyChainAxiom ( <https://fastcampus.co.kr/data_online_ontology2/reviewOf>
+                                           <https://fastcampus.co.kr/data_online_ontology2/belongsToCategory>
+                                         ) .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/belongsToCategory
+<https://fastcampus.co.kr/data_online_ontology2/belongsToCategory> rdf:type owl:ObjectProperty ;
+                                                                   rdfs:subPropertyOf <https://fastcampus.co.kr/data_online_ontology2/relatedTo> ;
+                                                                   owl:inverseOf <https://fastcampus.co.kr/data_online_ontology2/hasProduct> ;
+                                                                   rdf:type owl:FunctionalProperty ;
+                                                                   rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Product> ;
+                                                                   rdfs:range <https://fastcampus.co.kr/data_online_ontology2/Category> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasProduct
+<https://fastcampus.co.kr/data_online_ontology2/hasProduct> rdf:type owl:ObjectProperty ;
+                                                            rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Product> ;
+                                                            rdfs:range <https://fastcampus.co.kr/data_online_ontology2/Category> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasReview
+<https://fastcampus.co.kr/data_online_ontology2/hasReview> rdf:type owl:ObjectProperty ;
+                                                           owl:inverseOf <https://fastcampus.co.kr/data_online_ontology2/reviewOf> ;
+                                                           rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Review> ;
+                                                           rdfs:range <https://fastcampus.co.kr/data_online_ontology2/Product> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasSubCategory
+<https://fastcampus.co.kr/data_online_ontology2/hasSubCategory> rdf:type owl:ObjectProperty ;
+                                                                owl:inverseOf <https://fastcampus.co.kr/data_online_ontology2/subCategoryOf> ;
+                                                                rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Category> ;
+                                                                rdfs:range <https://fastcampus.co.kr/data_online_ontology2/Category> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/relatedTo
+<https://fastcampus.co.kr/data_online_ontology2/relatedTo> rdf:type owl:ObjectProperty .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/reviewOf
+<https://fastcampus.co.kr/data_online_ontology2/reviewOf> rdf:type owl:ObjectProperty ;
+                                                          rdfs:subPropertyOf <https://fastcampus.co.kr/data_online_ontology2/relatedTo> ;
+                                                          rdf:type owl:AsymmetricProperty ,
+                                                                   owl:IrreflexiveProperty ;
+                                                          rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Review> ;
+                                                          rdfs:range <https://fastcampus.co.kr/data_online_ontology2/Product> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/subCategoryOf
+<https://fastcampus.co.kr/data_online_ontology2/subCategoryOf> rdf:type owl:ObjectProperty ,
+                                                                        owl:TransitiveProperty ,
+                                                                        owl:IrreflexiveProperty ;
+                                                               rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Category> ;
+                                                               rdfs:range <https://fastcampus.co.kr/data_online_ontology2/Category> .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasCategoryName
+<https://fastcampus.co.kr/data_online_ontology2/hasCategoryName> rdf:type owl:DatatypeProperty ;
+                                                                 rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Category> ;
+                                                                 rdfs:range xsd:string .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasComment
+<https://fastcampus.co.kr/data_online_ontology2/hasComment> rdf:type owl:DatatypeProperty ;
+                                                            rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Review> ;
+                                                            rdfs:range xsd:string .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasDescription
+<https://fastcampus.co.kr/data_online_ontology2/hasDescription> rdf:type owl:DatatypeProperty ;
+                                                                rdfs:subPropertyOf <https://fastcampus.co.kr/data_online_ontology2/hasProductInfo> ;
+                                                                rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Product> ;
+                                                                rdfs:range xsd:string .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasExpiryDate
+<https://fastcampus.co.kr/data_online_ontology2/hasExpiryDate> rdf:type owl:DatatypeProperty ;
+                                                               rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Food> ;
+                                                               rdfs:range xsd:dateTime .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasImage
+<https://fastcampus.co.kr/data_online_ontology2/hasImage> rdf:type owl:DatatypeProperty ;
+                                                          rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Product> ;
+                                                          rdfs:range xsd:anyURI .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasMaterial
+<https://fastcampus.co.kr/data_online_ontology2/hasMaterial> rdf:type owl:DatatypeProperty ;
+                                                             rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Fashion> ;
+                                                             rdfs:range xsd:string .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasName
+<https://fastcampus.co.kr/data_online_ontology2/hasName> rdf:type owl:DatatypeProperty ;
+                                                         rdfs:subPropertyOf <https://fastcampus.co.kr/data_online_ontology2/hasProductInfo> ;
+                                                         rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Product> ;
+                                                         rdfs:range xsd:string .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasPrice
+<https://fastcampus.co.kr/data_online_ontology2/hasPrice> rdf:type owl:DatatypeProperty ;
+                                                          rdfs:subPropertyOf <https://fastcampus.co.kr/data_online_ontology2/hasProductInfo> ;
+                                                          rdf:type owl:FunctionalProperty ;
+                                                          rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Product> ;
+                                                          rdfs:range xsd:decimal ;
+                                                          rdfs:comment "상품의 판매가격 (원)"@ko ;
+                                                          rdfs:label "가격"@ko .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasProductInfo
+<https://fastcampus.co.kr/data_online_ontology2/hasProductInfo> rdf:type owl:DatatypeProperty .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasRating
+<https://fastcampus.co.kr/data_online_ontology2/hasRating> rdf:type owl:DatatypeProperty ,
+                                                                    owl:FunctionalProperty ;
+                                                           rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Review> ;
+                                                           rdfs:range xsd:integer ;
+                                                           rdfs:comment "1부터 5의 정수값"@ko ;
+                                                           rdfs:label "평점"@ko .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasSize
+<https://fastcampus.co.kr/data_online_ontology2/hasSize> rdf:type owl:DatatypeProperty ;
+                                                         rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Fashion> ;
+                                                         rdfs:range xsd:string .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/hasWarrantyMonths
+<https://fastcampus.co.kr/data_online_ontology2/hasWarrantyMonths> rdf:type owl:DatatypeProperty ;
+                                                                   rdfs:domain <https://fastcampus.co.kr/data_online_ontology2/Electronics> ;
+                                                                   rdfs:range xsd:integer .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  https://fastcampus.co.kr/data_online_ontology2/Category
+<https://fastcampus.co.kr/data_online_ontology2/Category> rdf:type owl:Class .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/Electronics
+<https://fastcampus.co.kr/data_online_ontology2/Electronics> rdf:type owl:Class ;
+                                                             rdfs:subClassOf <https://fastcampus.co.kr/data_online_ontology2/Product> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/Fashion
+<https://fastcampus.co.kr/data_online_ontology2/Fashion> rdf:type owl:Class ;
+                                                         rdfs:subClassOf <https://fastcampus.co.kr/data_online_ontology2/Product> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/Food
+<https://fastcampus.co.kr/data_online_ontology2/Food> rdf:type owl:Class ;
+                                                      rdfs:subClassOf <https://fastcampus.co.kr/data_online_ontology2/Product> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/NegativeReview
+<https://fastcampus.co.kr/data_online_ontology2/NegativeReview> rdf:type owl:Class ;
+                                                                owl:equivalentClass [ owl:intersectionOf ( <https://fastcampus.co.kr/data_online_ontology2/Review>
+                                                                                                           [ rdf:type owl:Restriction ;
+                                                                                                             owl:onProperty <https://fastcampus.co.kr/data_online_ontology2/hasRating> ;
+                                                                                                             owl:someValuesFrom [ rdf:type rdfs:Datatype ;
+                                                                                                                                  owl:onDatatype xsd:integer ;
+                                                                                                                                  owl:withRestrictions ( [ xsd:maxInclusive 2
+                                                                                                                                                         ]
+                                                                                                                                                       )
+                                                                                                                                ]
+                                                                                                           ]
+                                                                                                         ) ;
+                                                                                      rdf:type owl:Class
+                                                                                    ] ;
+                                                                rdfs:subClassOf <https://fastcampus.co.kr/data_online_ontology2/Review> ;
+                                                                owl:disjointWith <https://fastcampus.co.kr/data_online_ontology2/PositiveReview> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/PositiveReview
+<https://fastcampus.co.kr/data_online_ontology2/PositiveReview> rdf:type owl:Class ;
+                                                                owl:equivalentClass [ owl:intersectionOf ( <https://fastcampus.co.kr/data_online_ontology2/Review>
+                                                                                                           [ rdf:type owl:Restriction ;
+                                                                                                             owl:onProperty <https://fastcampus.co.kr/data_online_ontology2/hasRating> ;
+                                                                                                             owl:someValuesFrom [ rdf:type rdfs:Datatype ;
+                                                                                                                                  owl:onDatatype xsd:integer ;
+                                                                                                                                  owl:withRestrictions ( [ xsd:minInclusive 4
+                                                                                                                                                         ]
+                                                                                                                                                       )
+                                                                                                                                ]
+                                                                                                           ]
+                                                                                                         ) ;
+                                                                                      rdf:type owl:Class
+                                                                                    ] ;
+                                                                rdfs:subClassOf <https://fastcampus.co.kr/data_online_ontology2/Review> .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/Product
+<https://fastcampus.co.kr/data_online_ontology2/Product> rdf:type owl:Class ;
+                                                         rdfs:subClassOf [ rdf:type owl:Restriction ;
+                                                                           owl:onProperty <https://fastcampus.co.kr/data_online_ontology2/belongsToCategory> ;
+                                                                           owl:someValuesFrom <https://fastcampus.co.kr/data_online_ontology2/Category>
+                                                                         ] ,
+                                                                         [ rdf:type owl:Restriction ;
+                                                                           owl:onProperty <https://fastcampus.co.kr/data_online_ontology2/hasName> ;
+                                                                           owl:someValuesFrom xsd:string
+                                                                         ] ,
+                                                                         [ rdf:type owl:Restriction ;
+                                                                           owl:onProperty <https://fastcampus.co.kr/data_online_ontology2/hasPrice> ;
+                                                                           owl:someValuesFrom xsd:decimal
+                                                                         ] ,
+                                                                         [ rdf:type owl:Restriction ;
+                                                                           owl:onProperty <https://fastcampus.co.kr/data_online_ontology2/hasPrice> ;
+                                                                           owl:someValuesFrom [ rdf:type rdfs:Datatype ;
+                                                                                                owl:onDatatype xsd:decimal ;
+                                                                                                owl:withRestrictions ( [ xsd:minExclusive 0
+                                                                                                                       ]
+                                                                                                                     )
+                                                                                              ]
+                                                                         ] ;
+                                                         rdfs:comment "Products for sale"@en ,
+                                                                      "판매 대상 상품"@ko ;
+                                                         rdfs:label "Product"@en ,
+                                                                    "상품"@ko .
+
+
+###  https://fastcampus.co.kr/data_online_ontology2/Review
+<https://fastcampus.co.kr/data_online_ontology2/Review> rdf:type owl:Class ;
+                                                        rdfs:subClassOf [ rdf:type owl:Restriction ;
+                                                                          owl:onProperty <https://fastcampus.co.kr/data_online_ontology2/hasRating> ;
+                                                                          owl:someValuesFrom [ rdf:type rdfs:Datatype ;
+                                                                                               owl:onDatatype xsd:integer ;
+                                                                                               owl:withRestrictions ( [ xsd:minInclusive 1
+                                                                                                                      ]
+                                                                                                                      [ xsd:maxInclusive 5
+                                                                                                                      ]
+                                                                                                                    )
+                                                                                             ]
+                                                                        ] .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( <https://fastcampus.co.kr/data_online_ontology2/Electronics>
+                <https://fastcampus.co.kr/data_online_ontology2/Fashion>
+                <https://fastcampus.co.kr/data_online_ontology2/Food>
+                <https://fastcampus.co.kr/data_online_ontology2/Product>
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
