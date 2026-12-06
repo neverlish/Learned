@@ -1,0 +1,12 @@
+# SPARQL 실습 의존성
+#
+# 시스템 요구사항:
+#   - Python 3.10+
+#   - Java 불필요 (rdflib 는 pure-python 으로 SPARQL 1.1 을 실행합니다)
+#
+# 설치:
+#   python -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+
+rdflib>=7.0
+pandas>=2.0
