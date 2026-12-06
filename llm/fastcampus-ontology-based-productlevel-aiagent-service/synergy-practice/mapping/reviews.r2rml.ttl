@@ -1,0 +1,57 @@
+@prefix rr:   <http://www.w3.org/ns/r2rml#> .
+@prefix rml:  <http://semweb.mmlab.be/ns/rml#> .
+@prefix mall: <https://fastcampus.co.kr/data_online_ontology2/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# =====================================================================
+# reviews 테이블 → RDF 가상 그래프 매핑 (R2RML 표준 명세)
+#
+# 본 실습은 외부 R2RML 엔진을 쓰지 않고, helpers.materialize_reviews()
+# 가 같은 효과를 rdflib + sqlite3 로 재현합니다.
+#
+# 이 파일은 R2RML 표기법을 익히기 위한 참고 자료입니다.
+# =====================================================================
+
+<#ReviewMap>
+  rr:logicalTable [
+    rr:tableName "reviews"
+  ] ;
+
+  rr:subjectMap [
+    rr:template "https://fastcampus.co.kr/data_online_ontology2/review/{id}" ;
+    rr:class mall:Review
+  ] ;
+
+  # rating: integer literal
+  rr:predicateObjectMap [
+    rr:predicate mall:hasRating ;
+    rr:objectMap [
+      rr:column "rating" ;
+      rr:datatype xsd:integer
+    ]
+  ] ;
+
+  # comment: string literal
+  rr:predicateObjectMap [
+    rr:predicate mall:hasComment ;
+    rr:objectMap [
+      rr:column "comment"
+    ]
+  ] ;
+
+  # product_id: linked IRI
+  rr:predicateObjectMap [
+    rr:predicate mall:reviewOf ;
+    rr:objectMap [
+      rr:template "https://fastcampus.co.kr/data_online_ontology2/product/{product_id}"
+    ]
+  ] ;
+
+  # created_at: datetime literal
+  rr:predicateObjectMap [
+    rr:predicate mall:createdAt ;
+    rr:objectMap [
+      rr:column "created_at" ;
+      rr:datatype xsd:dateTime
+    ]
+  ] .

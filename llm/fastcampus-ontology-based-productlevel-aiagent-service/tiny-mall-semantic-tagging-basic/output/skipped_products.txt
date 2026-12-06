@@ -1,0 +1,32 @@
+# 건너뛴 상품 목록 (TBox 제약 위반)
+
+product/2: 삼성 갤럭시 S25 시리즈
+  - 가격 이상: 0
+
+product/7: HP Pavilion 플러스 40.6cm 노트북 PC 16-ab1000
+  - 가격 이상: 0
+
+product/37: Lenovo Yoga 9i 2-in-1 (14″ Intel)
+  - 가격 이상: 0
+
+product/49: Lenovo ThinkPad L16
+  - 가격 이상: 0
+
+product/52: 삼성 갤럭시 북2
+  - 가격 이상: 0
+
+product/77: Acer TravelMate P4 TMB114
+  - 가격 이상: 0
+
+product/98: LG 패드 프로 12.9
+  - 가격 이상: 0
+
+product/124: Lenovo ThinkPad 11 Pro
+  - 가격 이상: 0
+
+product/138: ASUS Pad 11 Pro
+  - 가격 이상: 0
+
+product/146: iPad Pro 11 Gen 3
+  - 가격 이상: 0
+

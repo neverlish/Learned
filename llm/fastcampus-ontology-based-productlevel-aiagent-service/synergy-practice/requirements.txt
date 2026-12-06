@@ -1,0 +1,13 @@
+# SPARQL × SQL 시너지 실습 의존성
+#
+# 시스템 요구사항:
+#   - Python 3.10+
+#   - Java 불필요 (rdflib 는 pure-python 으로 SPARQL 1.1 을 실행합니다)
+#   - sqlite3 는 Python 표준 라이브러리이므로 별도 설치 없음
+#
+# 설치:
+#   python -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+
+rdflib>=7.0
+pandas>=2.0

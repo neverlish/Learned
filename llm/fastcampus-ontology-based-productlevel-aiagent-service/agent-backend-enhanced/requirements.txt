@@ -1,0 +1,16 @@
+# agent-backend 실습 의존성
+#
+# 시스템 요구사항:
+#   - Python 3.10+
+#   - Java 불필요 (rdflib pure-python)
+#   - sqlite3 표준 라이브러리
+
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.5
+rdflib>=7.0
+pandas>=2.0
+httpx>=0.27
+pytest>=7.0
+ollama>=0.3
+numpy>=1.26

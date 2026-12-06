@@ -1,0 +1,12 @@
+# agent-xai 실습 의존성
+#
+# 시스템 요구사항:
+#   - Python 3.10+
+#   - agent-backend (별도 터미널에서 uvicorn 실행 중)
+#   - (선택) Ollama 가 백엔드에서 사용 가능하면 Triage 가 작동
+
+streamlit>=1.30
+streamlit-agraph>=0.0.45
+httpx>=0.27
+pydantic>=2.5
+pytest>=8.0
