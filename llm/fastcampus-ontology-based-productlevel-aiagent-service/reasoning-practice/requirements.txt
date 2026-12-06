@@ -1,0 +1,14 @@
+# 복합 추론 실습 의존성
+#
+# 시스템 요구사항:
+#   - Python 3.10+
+#   - JDK 8+ (owlready2 가 번들한 Pellet/HermiT 추론기 호출용)
+#       export JAVA_HOME=$(brew --prefix openjdk)/libexec/openjdk.jdk/Contents/Home
+#
+# 설치:
+#   python -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+
+owlready2>=0.50
+rdflib>=7.0
+pandas>=2.0
