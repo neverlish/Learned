@@ -106,3 +106,21 @@ $ kafka-console-consumer --bootstrap-server localhost:9092 --topic third_topic -
 // 같은 명령어를 한 번 더 입력하면, 아무 것도 보이지 않음.
 // --from-beginning : consumer_offset 이 없을 때만 유효하게 동작함.
 $ kafka-console-consumer --bootstrap-server localhost:9092 --topic third_topic --group my-second-application --from-beginning
+
+
+
+
+#############################
+### Consumer groups 실습 2 ###
+#############################
+
+
+# consumer groups 리스트 
+$ kafka-consumer-groups --bootstrap-server localhost:9092 --list
+ 
+# 특정 consumer-group 정보 확인
+$ kafka-consumer-groups --bootstrap-server localhost:9092 --describe --group my-second-application
+
+# producer & consumer 재실행
+$ kafka-console-producer --bootstrap-server localhost:9092 --producer-property partitioner.class=org.apache.kafka.clients.producer.RoundRobinPartitioner --topic third_topic
+$ kafka-console-consumer --bootstrap-server localhost:9092 --topic third_topic --group my-second-application --from-beginning
