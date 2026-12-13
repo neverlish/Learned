@@ -1,6 +1,6 @@
 # Argus — 에이전트 협업 가이드 (Hermes Kanban)
 
-> Hermes Kanban 기반으로 `backend` · `frontend` · `dba` 3개 profile이 협업하는 방식.
+> Hermes Kanban 기반으로 `backend` · `frontend` · `dba` · `qa` 4개 profile이 협업하는 방식.
 > 공식 문서: https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban
 
 ---
@@ -12,8 +12,9 @@
 | `dba` | DB 스키마, 마이그레이션, 인덱스 (SQLite/Prisma) | `backend/prisma/` |
 | `backend` | API, 인증, 비즈니스 로직 (Express + Prisma) | `backend/` |
 | `frontend` | UI/UX, API 연동 (React + Tailwind) | `frontend/` |
+| `qa` | backend/frontend 결과 검증, 결함 재현·기록, 재검증 | 검증 대상 저장소 |
 
-> 의존 방향: **dba → backend → frontend**
+> 의존 방향: **dba → backend → frontend → qa 검토** (필요에 따라 backend/frontend 각각 QA 검토)
 > `backend`가 DB 작업이 필요하면 `dba`에게 티켓을 만들고 `--parents`로 연결한다.
 
 ---
@@ -22,7 +23,7 @@
 
 1. **티켓 제목·본문·코멘트는 반드시 한글로 작성한다.**
 2. 모든 티켓은 관련 PRD 문서(`PRD/`) 링크를 본문에 포함한다.
-3. 담당자(`--assignee`)는 `backend` · `frontend` · `dba` 중 하나만 지정한다.
+3. 담당자(`--assignee`)는 `backend` · `frontend` · `dba` · `qa` 중 하나만 지정한다. 티켓에는 담당자 한 명만 둔다.
 4. 의존 관계가 있으면 `--parents <id>`로 연결한다. 부모가 `done`이면 자식이 자동으로 `ready`로 승격된다.
 5. 작업 전·후 반드시 `wiki/`를 갱신한다 (아래 §5 참고).
 
@@ -96,6 +97,15 @@ hermes kanban comment <frontend_티켓_id> "POST /api/auth/register 응답 스�
 dispatcher가 spawn한 워커는 CLI가 아닌 `kanban_*` 툴로 보드를 조작한다:
 `kanban_show` → 작업 → `kanban_heartbeat` → `kanban_complete(summary, metadata)` 또는 `kanban_block(reason)`.
 
+### 4.4 backend/frontend → QA 검토 → 구현자 재작업
+
+- 구현자는 작업을 마친 같은 티켓에서 `kanban_request_review(summary, reviewer="qa")`를 호출한다. `blocked`는 리뷰 대기 용도로 쓰지 않는다. `review`는 별도 QA 티켓을 만드는 것이 아니라 같은 티켓을 검토 단계로 넘기는 상태다.
+- dispatcher는 `review` 티켓을 `qa`에 전달한다. QA는 티켓을 검토하는 동안 해당 티켓의 유일한 작업자다. backend/frontend는 검토 중인 같은 티켓을 수정하거나 별도 티켓으로 중복 처리하지 않는다. QA도 동일 티켓에 대해 동시에 둘 이상 작업하지 않는다.
+- QA는 수락 기준과 테스트를 확인하고, 결과를 한글 코멘트로 남긴다. 통과하면 `kanban_complete(summary=...)`로 완료 처리한다.
+- 결함이 있으면 QA는 재현 절차, 기대 결과/실제 결과, 영향 범위, 검증 근거를 코멘트에 기록한 뒤 `kanban_request_changes(reason=...)`를 호출한다. 이 기능은 리뷰 실행을 닫고 원래 구현자에게 같은 티켓을 돌려보낸다. 새 티켓을 만들거나 `blocked`로 돌리지 않는다.
+- 수정 요청 후에는 원래 담당 구현자가 티켓을 이어받아 수정·검증하고, 다시 `kanban_request_review`로 QA에 넘긴다. QA가 재검증해 승인할 때까지 이 순환을 반복한다. `blocked`는 외부 결정·접근 권한·인프라 문제처럼 실제 진행이 막힌 경우에만 사용한다.
+- QA가 시작하기 전 `kanban_show`로 티켓 상태와 담당자를 확인한다. 이미 다른 실행자가 처리 중이면 추가 작업을 시작하지 않고 dispatcher가 중복 실행을 정리할 때까지 기다린다.
+
 ---
 
 ## 5. wiki 업데이트 (작업 전/후 필수)
@@ -140,3 +150,5 @@ dispatcher가 spawn한 워커는 CLI가 아닌 `kanban_*` 툴로 보드를 조�
 - API/DB 변경을 코드에만 반영하고 wiki/PRD 건너뛰기
 - 보존해야 할 산출물을 scratch workspace에 두기 (완료 시 삭제됨)
 - 한글이 아닌 티켓 작성
+- QA 검토 대기 용도로 `blocked`를 사용하거나, 검토 중인 같은 티켓을 별도 티켓으로 복제
+- QA 결함 코멘트 없이 구현자에게 수정 요청하거나, QA 검토와 구현 작업을 같은 티켓에서 동시에 실행
