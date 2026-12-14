@@ -1,0 +1,22 @@
+{
+  "name": "argus-backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test:api": "DATABASE_URL=file:./prisma/qa-register.db node --test test/register-api.test.js test/login-api.test.js test/category-api.test.js",
+    "test:db": "DATABASE_URL=file:./prisma/qa-register.db node --test test/*.test.js",
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "prisma generate"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.19.0",
+    "prisma": "^6.19.0"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+model User {
+  id              String        @id @default(uuid())
+  email           String        @unique
+  passwordHash    String        @map("password_hash")
+  username        String?       @unique
+  profileImageUrl String?       @map("profile_image_url")
+  accountStatus   AccountStatus @default(ACTIVE) @map("account_status")
+  lastLoginAt     DateTime?     @map("last_login_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at")
+  categories      Category[]
+  todos           Todo[]
+
+  @@index([email], map: "idx_users_email")
+  @@index([accountStatus], map: "idx_users_status")
+  @@index([email, accountStatus], map: "idx_users_email_status")
+  @@map("users")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  name      String
+  color     String?  // CHECK constraint in SQLite migration enforces #RRGGBB when non-NULL
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  todos Todo[]
+
+  // The partial unique index is defined in the SQLite migration (active rows only).
+  @@index([userId, name], map: "idx_categories_user_name")
+  @@index([userId], map: "idx_categories_user")
+  @@map("categories")
+}
+
+model Todo {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  title       String
+  description String?
+  isCompleted Boolean  @default(false) @map("is_completed")
+  // SQLite CHECK in migration limits values to LOW, MEDIUM, HIGH.
+  priority    String   @default("MEDIUM")
+  dueDate     String?  @map("due_date")
+  categoryId  String?  @map("category_id")
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isCompleted], map: "idx_todos_user_completed")
+  @@index([dueDate], map: "idx_todos_due_date")
+  @@index([categoryId], map: "idx_todos_category")
+  @@index([priority], map: "idx_todos_priority")
+  @@index([userId, dueDate], map: "idx_todos_user_due")
+  @@map("todos")
+}
