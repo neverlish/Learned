@@ -218,3 +218,36 @@ objectRoutes.get("/:type/:id", async (c) => {
 
   return c.json({ type: objectType.api_name, data: instance, links: resolvedLinks });
 });
+
+objectRoutes.get("/:type/:id/audit", async (c) => {
+  const typeApiName = c.req.param("type");
+  const id = c.req.param("id");
+  const entries = await db
+    .withSchema(META_SCHEMA)
+    .selectFrom("audit_log as audit")
+    .leftJoin("action_type as action", "action.id", "audit.action_type_id")
+    .select([
+      "audit.action_api_name",
+      "action.name as action_name",
+      "audit.actor",
+      "audit.params",
+      "audit.result",
+      "audit.created_at as timestamp",
+    ])
+    .where("audit.target_type_api_name", "=", typeApiName)
+    .where("audit.target_id", "=", id)
+    .orderBy("audit.created_at", "desc")
+    .execute();
+
+  return c.json({
+    type: typeApiName,
+    id,
+    data: entries.map((entry) => ({
+      action_name: entry.action_name ?? entry.action_api_name,
+      actor: entry.actor,
+      params: entry.params,
+      result: entry.result,
+      timestamp: entry.timestamp,
+    })),
+  });
+});

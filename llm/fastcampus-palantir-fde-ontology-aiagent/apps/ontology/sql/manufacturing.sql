@@ -340,4 +340,24 @@ ON CONFLICT (id) DO UPDATE SET
   assigned_operator_id = EXCLUDED.assigned_operator_id,
   last_operator_note = EXCLUDED.last_operator_note;
 
+INSERT INTO manufacturing.batch (
+  id, recipe_id, target_volume, status, planned_start, current_sugar_level,
+  current_temperature, days_fermenting, assigned_tank_id, assigned_operator_id, last_operator_note
+)
+VALUES (
+  'B-2130', 'REC-LAGER-V3', 3000, 'queued', '2026-05-01T09:00:00Z',
+  NULL, NULL, NULL, NULL, NULL, 'Queued for production.'
+)
+ON CONFLICT (id) DO UPDATE SET
+  recipe_id = EXCLUDED.recipe_id,
+  target_volume = EXCLUDED.target_volume,
+  status = EXCLUDED.status,
+  planned_start = EXCLUDED.planned_start,
+  current_sugar_level = EXCLUDED.current_sugar_level,
+  current_temperature = EXCLUDED.current_temperature,
+  days_fermenting = EXCLUDED.days_fermenting,
+  assigned_tank_id = EXCLUDED.assigned_tank_id,
+  assigned_operator_id = EXCLUDED.assigned_operator_id,
+  last_operator_note = EXCLUDED.last_operator_note;
+
 COMMIT;
