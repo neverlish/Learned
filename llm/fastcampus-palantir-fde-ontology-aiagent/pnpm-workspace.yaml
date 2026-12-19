@@ -1,2 +1,3 @@
 packages:
   - apps/ontology
+  - apps/data-platform
