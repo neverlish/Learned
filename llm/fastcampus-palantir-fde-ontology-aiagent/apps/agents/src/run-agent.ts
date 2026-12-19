@@ -12,13 +12,10 @@ import { query_objects } from "./tools/shared/queryObjects.ts";
 
 const viewerPort = 3455;
 const ontologyMcpName = "ontology";
-const allowedOntologyTools = new Set([
-  "mcp__ontology__query_objects",
-  "mcp__ontology__get_object",
-]);
 const callerIdentity = new AsyncLocalStorage<string>();
 
 type ClaudeAgentSDKNamespace = typeof ClaudeAgentSDKModule;
+type AgentTool = NonNullable<Parameters<typeof ClaudeAgentSDKModule.createSdkMcpServer>[0]["tools"]>[number];
 const mutableClaudeAgentSDK = { ...ClaudeAgentSDKModule } as ClaudeAgentSDKNamespace;
 let instrumentation: ClaudeAgentSDKInstrumentation | undefined;
 let instrumentedClaudeAgentSDK: ClaudeAgentSDKNamespace | undefined;
@@ -213,11 +210,12 @@ function collectStreamEvent(message: SDKMessage, clients: Set<ServerResponse>): 
 export type RunAgentArguments = {
   identity: string;
   prompt: string;
+  tools: AgentTool[];
   options?: Options;
 };
 
 /** Run a constrained ontology agent and stream its activity on localhost:3455. */
-export async function runAgent({ identity, prompt, options = {} }: RunAgentArguments): Promise<string> {
+export async function runAgent({ identity, prompt, tools, options = {} }: RunAgentArguments): Promise<string> {
   if (!identity.trim()) throw new Error("runAgent requires a non-empty identity");
   installFetchInterceptor();
   const viewer = await startViewer();
@@ -240,12 +238,13 @@ export async function runAgent({ identity, prompt, options = {} }: RunAgentArgum
       const mcpServer = ClaudeAgentSDKModule.createSdkMcpServer({
         name: ontologyMcpName,
         version: "1.0.0",
-        tools: [query_objects, get_object],
+        tools,
       });
+      const allowedTools = new Set(tools.map((tool) => `mcp__${ontologyMcpName}__${tool.name}`));
       const agentOptions: Options = {
         ...options,
         tools: [],
-        allowedTools: [...allowedOntologyTools],
+        allowedTools: [...allowedTools],
         disallowedTools: [...new Set([...(options.disallowedTools ?? []), "Bash", "Read"])],
         permissionMode: "dontAsk",
         strictMcpConfig: true,
@@ -254,7 +253,7 @@ export async function runAgent({ identity, prompt, options = {} }: RunAgentArgum
         settingSources: [],
         mcpServers: { [ontologyMcpName]: mcpServer },
         canUseTool: async (toolName, input, permissionOptions) => {
-          if (allowedOntologyTools.has(toolName) && permissionOptions.mcpServer?.source === "sdk" && permissionOptions.mcpServer.name === ontologyMcpName) {
+          if (allowedTools.has(toolName) && permissionOptions.mcpServer?.source === "sdk" && permissionOptions.mcpServer.name === ontologyMcpName) {
             return { behavior: "allow", updatedInput: input };
           }
           return { behavior: "deny", message: `Tool ${toolName} is not permitted. Use only the ontology tools.` };
