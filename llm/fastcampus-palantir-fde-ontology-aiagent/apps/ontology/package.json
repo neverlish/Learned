@@ -1,0 +1,10 @@
+{
+  "name": "@ontology/app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/index.ts",
+    "start": "node src/index.ts",
+    "typecheck": "tsc --project tsconfig.json"
+  }
+}

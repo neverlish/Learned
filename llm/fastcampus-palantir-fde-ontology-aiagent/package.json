@@ -1,0 +1,20 @@
+{
+  "name": "fastcampus-palantir-fde-ontology-aiagent",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev": "pnpm --filter @ontology/app dev",
+    "typecheck": "pnpm --filter @ontology/app typecheck",
+    "run-sql": "node --env-file=.env run-sql.ts"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}

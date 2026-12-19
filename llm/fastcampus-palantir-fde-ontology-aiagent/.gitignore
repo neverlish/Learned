@@ -1,0 +1,8 @@
+.neon
+node_modules/
+.pnpm-store/
+.env.local
+dist/
+coverage/
+.env
+.DS_Store
