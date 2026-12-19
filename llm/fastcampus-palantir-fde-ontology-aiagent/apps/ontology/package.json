@@ -3,8 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node src/index.ts",
-    "start": "node src/index.ts",
+    "dev": "node --env-file=../../.env --watch src/index.ts",
+    "start": "node --env-file=../../.env src/index.ts",
     "typecheck": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.1.9",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1"
   }
 }

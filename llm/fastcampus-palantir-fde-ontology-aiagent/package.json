@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "pnpm --filter @ontology/app dev",
     "typecheck": "pnpm --filter @ontology/app typecheck",
-    "run-sql": "node --env-file=.env run-sql.ts"
+    "run-sql": "node --env-file=.env run-sql.ts",
+    "setup-db": "pnpm run-sql apps/ontology/sql/manufacturing.sql"
   },
   "dependencies": {
     "@neon/config": "^1.18.1",

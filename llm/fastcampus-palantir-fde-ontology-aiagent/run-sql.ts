@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import pg from "pg";
+import { getPostgresConnectionString } from "./postgres-connection.ts";
 
 const sqlPath = process.argv[2];
 if (!sqlPath) {
@@ -8,7 +9,7 @@ if (!sqlPath) {
 }
 
 const sql = readFileSync(sqlPath, "utf-8");
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new pg.Client({ connectionString: getPostgresConnectionString() });
 
 await client.connect();
 try {

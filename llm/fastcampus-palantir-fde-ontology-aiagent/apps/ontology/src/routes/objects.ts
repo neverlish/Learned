@@ -1,0 +1,220 @@
+import { Hono } from "hono";
+import { sql } from "kysely";
+import {
+  db,
+  INSTANCE_TABLES,
+  isInstanceSchema,
+  isInstanceTable,
+  META_SCHEMA,
+  type ObjectTypeTable,
+  type PropertyTable,
+  type QualifiedInstanceTable,
+} from "../db.ts";
+
+export const objectRoutes = new Hono();
+
+type InstanceRecord = Record<string, unknown>;
+
+async function findType(apiName: string): Promise<ObjectTypeTable | undefined> {
+  return db
+    .withSchema(META_SCHEMA)
+    .selectFrom("object_type")
+    .selectAll()
+    .where("api_name", "=", apiName)
+    .executeTakeFirst();
+}
+
+async function typeProperties(typeId: string): Promise<PropertyTable[]> {
+  return db
+    .withSchema(META_SCHEMA)
+    .selectFrom("property")
+    .selectAll()
+    .where("object_type_id", "=", typeId)
+    .execute();
+}
+
+function validatedInstanceTable(type: ObjectTypeTable): QualifiedInstanceTable | undefined {
+  if (!isInstanceSchema(type.schema) || !isInstanceTable(type.datasource_table)) {
+    return undefined;
+  }
+
+  if (!(INSTANCE_TABLES[type.schema] as readonly string[]).includes(type.datasource_table)) {
+    return undefined;
+  }
+
+  return `${type.schema}.${type.datasource_table}` as QualifiedInstanceTable;
+}
+
+function primaryKey(properties: PropertyTable[]): PropertyTable | undefined {
+  return properties.find((property) => property.is_primary_key);
+}
+
+function cardinalityIsArray(cardinality: string, direction: "outbound" | "inbound"): boolean {
+  if (cardinality === "many_to_many") return true;
+  if (direction === "outbound") return cardinality === "one_to_many";
+  return cardinality === "many_to_one";
+}
+
+objectRoutes.get("/:type", async (c) => {
+  const objectType = await findType(c.req.param("type"));
+  if (!objectType) return c.json({ error: "Object type not found" }, 404);
+
+  const table = validatedInstanceTable(objectType);
+  if (!table) return c.json({ error: "Object type has an unsupported datasource" }, 400);
+
+  const properties = await typeProperties(objectType.id);
+  const propertyByApiName = new Map(properties.map((property) => [property.api_name, property]));
+  const params = c.req.query();
+  const rawLimit = params.limit;
+  const rawOffset = params.offset;
+  const limit = rawLimit === undefined ? 100 : Number(rawLimit);
+  const offset = rawOffset === undefined ? 0 : Number(rawOffset);
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 500) {
+    return c.json({ error: "limit must be an integer between 1 and 500" }, 400);
+  }
+  if (!Number.isInteger(offset) || offset < 0) {
+    return c.json({ error: "offset must be a non-negative integer" }, 400);
+  }
+
+  let query = db.selectFrom(table).selectAll().limit(limit).offset(offset);
+  for (const [apiName, value] of Object.entries(params)) {
+    if (apiName === "limit" || apiName === "offset") continue;
+
+    const property = propertyByApiName.get(apiName);
+    if (!property) return c.json({ error: `Unknown property filter: ${apiName}` }, 400);
+    if (!/^[a-z_][a-z0-9_]*$/.test(property.datasource_column)) {
+      return c.json({ error: `Invalid datasource column for ${apiName}` }, 400);
+    }
+
+    query = query.where(sql<boolean>`${sql.ref(property.datasource_column)} = ${value}`);
+  }
+
+  const rows = await query.execute();
+  return c.json({ type: objectType.api_name, data: rows });
+});
+
+objectRoutes.get("/:type/:id", async (c) => {
+  const objectType = await findType(c.req.param("type"));
+  if (!objectType) return c.json({ error: "Object type not found" }, 404);
+
+  const table = validatedInstanceTable(objectType);
+  if (!table) return c.json({ error: "Object type has an unsupported datasource" }, 400);
+
+  const properties = await typeProperties(objectType.id);
+  const idProperty = primaryKey(properties);
+  if (!idProperty || !/^[a-z_][a-z0-9_]*$/.test(idProperty.datasource_column)) {
+    return c.json({ error: "Object type has no valid primary-key mapping" }, 500);
+  }
+
+  const instance = (await db
+    .selectFrom(table)
+    .selectAll()
+    .where(sql<boolean>`${sql.ref(idProperty.datasource_column)} = ${c.req.param("id")}`)
+    .executeTakeFirst()) as InstanceRecord | undefined;
+
+  if (!instance) return c.json({ error: "Object not found" }, 404);
+
+  const [outboundLinks, inboundLinks] = await Promise.all([
+    db
+      .withSchema(META_SCHEMA)
+      .selectFrom("link")
+      .selectAll()
+      .where("source_type_id", "=", objectType.id)
+      .execute(),
+    db
+      .withSchema(META_SCHEMA)
+      .selectFrom("link")
+      .selectAll()
+      .where("target_type_id", "=", objectType.id)
+      .execute(),
+  ]);
+
+  const resolvedLinks: Record<string, unknown> = {};
+
+  for (const link of outboundLinks) {
+    const [viaProperty, targetType] = await Promise.all([
+      db
+        .withSchema(META_SCHEMA)
+        .selectFrom("property")
+        .selectAll()
+        .where("id", "=", link.via_property_id)
+        .executeTakeFirst(),
+      db
+        .withSchema(META_SCHEMA)
+        .selectFrom("object_type")
+        .selectAll()
+        .where("id", "=", link.target_type_id)
+        .executeTakeFirst(),
+    ]);
+
+    if (!viaProperty || viaProperty.object_type_id !== objectType.id || !targetType) continue;
+    if (!/^[a-z_][a-z0-9_]*$/.test(viaProperty.datasource_column)) continue;
+
+    const targetTable = validatedInstanceTable(targetType);
+    const foreignKey = instance[viaProperty.datasource_column];
+    const isArray = cardinalityIsArray(link.cardinality, "outbound");
+    let target: InstanceRecord | undefined;
+
+    if (foreignKey !== null && foreignKey !== undefined && targetTable) {
+      const targetProperties = await typeProperties(targetType.id);
+      const targetId = primaryKey(targetProperties);
+      if (targetId && /^[a-z_][a-z0-9_]*$/.test(targetId.datasource_column)) {
+        target = (await db
+          .selectFrom(targetTable)
+          .selectAll()
+          .where(sql<boolean>`${sql.ref(targetId.datasource_column)} = ${foreignKey}`)
+          .executeTakeFirst()) as InstanceRecord | undefined;
+      }
+    }
+
+    resolvedLinks[link.api_name] = {
+      api_name: link.api_name,
+      name: link.name,
+      cardinality: link.cardinality,
+      value: isArray ? (target ? [target] : []) : (target ?? null),
+    };
+  }
+
+  for (const link of inboundLinks) {
+    const [sourceType, viaProperty] = await Promise.all([
+      db
+        .withSchema(META_SCHEMA)
+        .selectFrom("object_type")
+        .selectAll()
+        .where("id", "=", link.source_type_id)
+        .executeTakeFirst(),
+      db
+        .withSchema(META_SCHEMA)
+        .selectFrom("property")
+        .selectAll()
+        .where("id", "=", link.via_property_id)
+        .executeTakeFirst(),
+    ]);
+
+    if (!sourceType || !viaProperty || viaProperty.object_type_id !== sourceType.id) continue;
+    if (!/^[a-z_][a-z0-9_]*$/.test(viaProperty.datasource_column)) continue;
+
+    const sourceTable = validatedInstanceTable(sourceType);
+    const currentId = instance[idProperty.datasource_column];
+    let sources: InstanceRecord[] = [];
+
+    if (sourceTable && currentId !== undefined && currentId !== null) {
+      sources = (await db
+        .selectFrom(sourceTable)
+        .selectAll()
+        .where(sql<boolean>`${sql.ref(viaProperty.datasource_column)} = ${currentId}`)
+        .execute()) as InstanceRecord[];
+    }
+
+    const isArray = cardinalityIsArray(link.cardinality, "inbound");
+    resolvedLinks[link.inverse_api_name] = {
+      api_name: link.inverse_api_name,
+      name: link.inverse_name,
+      cardinality: link.cardinality,
+      value: isArray ? sources : (sources[0] ?? null),
+    };
+  }
+
+  return c.json({ type: objectType.api_name, data: instance, links: resolvedLinks });
+});
