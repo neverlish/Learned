@@ -16,11 +16,19 @@ export const objectRoutes = new Hono();
 type InstanceRecord = Record<string, unknown>;
 
 async function findType(apiName: string): Promise<ObjectTypeTable | undefined> {
-  return db
+  const byApiName = await db
     .withSchema(META_SCHEMA)
     .selectFrom("object_type")
     .selectAll()
     .where("api_name", "=", apiName)
+    .executeTakeFirst();
+  if (byApiName) return byApiName;
+
+  return db
+    .withSchema(META_SCHEMA)
+    .selectFrom("object_type")
+    .selectAll()
+    .where(sql<boolean>`lower(name) = lower(${apiName})`)
     .executeTakeFirst();
 }
 
@@ -88,6 +96,70 @@ objectRoutes.get("/:type", async (c) => {
     }
 
     query = query.where(sql<boolean>`${sql.ref(property.datasource_column)} = ${value}`);
+  }
+
+  const rows = await query.execute();
+  return c.json({ type: objectType.api_name, data: rows });
+});
+
+objectRoutes.post("/:type/query", async (c) => {
+  const objectType = await findType(c.req.param("type"));
+  if (!objectType) return c.json({ error: "Object type not found" }, 404);
+
+  const table = validatedInstanceTable(objectType);
+  if (!table) return c.json({ error: "Object type has an unsupported datasource" }, 400);
+
+  const body = await c.req.json().catch(() => null) as { filters?: unknown; limit?: unknown } | null;
+  if (!body || (body.filters !== undefined && !Array.isArray(body.filters))) {
+    return c.json({ error: "Request body must contain a filters array" }, 400);
+  }
+  const limit = body.limit === undefined ? 100 : body.limit;
+  if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 500) {
+    return c.json({ error: "limit must be an integer between 1 and 500" }, 400);
+  }
+
+  const properties = await typeProperties(objectType.id);
+  const propertyByApiName = new Map(properties.map((property) => [property.api_name, property]));
+  const validOperators = new Set(["eq", "neq", "gt", "gte", "lt", "lte", "in", "contains", "isNull", "isNotNull"]);
+  let query = db.selectFrom(table).selectAll().limit(limit);
+
+  for (const [index, item] of (body.filters ?? []).entries()) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      return c.json({ error: `filters[${index}] must be an object` }, 400);
+    }
+    const filter = item as { property?: unknown; op?: unknown; value?: unknown };
+    if (typeof filter.property !== "string" || typeof filter.op !== "string" || !validOperators.has(filter.op)) {
+      return c.json({ error: `filters[${index}] must have a property and a supported op` }, 400);
+    }
+    if (filter.op !== "isNull" && filter.op !== "isNotNull" && !("value" in filter)) {
+      return c.json({ error: `filters[${index}].value is required for ${filter.op}` }, 400);
+    }
+    if (filter.op === "in" && !Array.isArray(filter.value)) {
+      return c.json({ error: `filters[${index}].value must be an array for in` }, 400);
+    }
+    if (filter.op === "contains" && typeof filter.value !== "string") {
+      return c.json({ error: `filters[${index}].value must be a string for contains` }, 400);
+    }
+
+    const property = propertyByApiName.get(filter.property);
+    if (!property) return c.json({ error: `Unknown property filter: ${filter.property}` }, 400);
+    if (!/^[a-z_][a-z0-9_]*$/.test(property.datasource_column)) {
+      return c.json({ error: `Invalid datasource column for ${filter.property}` }, 400);
+    }
+    const column = sql.ref(property.datasource_column);
+    const value = filter.value;
+    switch (filter.op) {
+      case "eq": query = query.where(sql<boolean>`${column} = ${value}`); break;
+      case "neq": query = query.where(sql<boolean>`${column} <> ${value}`); break;
+      case "gt": query = query.where(sql<boolean>`${column} > ${value}`); break;
+      case "gte": query = query.where(sql<boolean>`${column} >= ${value}`); break;
+      case "lt": query = query.where(sql<boolean>`${column} < ${value}`); break;
+      case "lte": query = query.where(sql<boolean>`${column} <= ${value}`); break;
+      case "in": query = query.where(sql<boolean>`${column} = ANY(${value})`); break;
+      case "contains": query = query.where(sql<boolean>`${column}::text ILIKE ${`%${value}%`}`); break;
+      case "isNull": query = query.where(sql<boolean>`${column} IS NULL`); break;
+      case "isNotNull": query = query.where(sql<boolean>`${column} IS NOT NULL`); break;
+    }
   }
 
   const rows = await query.execute();
