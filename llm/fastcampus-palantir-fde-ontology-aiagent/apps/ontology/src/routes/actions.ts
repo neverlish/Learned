@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { sql } from "kysely";
 import { db, isInstanceSchema, isInstanceTable, META_SCHEMA, type ObjectTypeTable, type QualifiedInstanceTable } from "../db.ts";
 import { batchDeferStart } from "../actions/manufacturing/batchDeferStart.ts";
+import { tankScheduleMaintenance } from "../actions/manufacturing/tankScheduleMaintenance.ts";
 import { ActionError, type ActionContext } from "../actions/types.ts";
 
 export const actionRoutes = new Hono();
@@ -13,6 +14,7 @@ type InstanceRecord = Record<string, unknown>;
 // map is the intentionally dynamic dispatch boundary from URL metadata.
 const actionHandlers = {
   "batch.deferStart": batchDeferStart,
+  "tank.scheduleMaintenance": tankScheduleMaintenance,
 };
 
 function instanceTable(type: ObjectTypeTable): QualifiedInstanceTable | undefined {
