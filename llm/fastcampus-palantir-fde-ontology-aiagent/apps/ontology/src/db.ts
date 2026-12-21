@@ -162,7 +162,9 @@ export interface Database {
   };
 }
 
-export const META_SCHEMA = "manufacturing" as const;
+export const ACTIVE_ONTOLOGY_SCHEMA = "manufacturing" as const;
+export const META_SCHEMA = ACTIVE_ONTOLOGY_SCHEMA;
+export const INSTANCE_SCHEMAS = [ACTIVE_ONTOLOGY_SCHEMA] as const;
 
 export const INSTANCE_TABLES = {
   manufacturing: [
@@ -179,16 +181,16 @@ export const INSTANCE_TABLES = {
   ],
 } as const;
 
-export type InstanceSchema = keyof typeof INSTANCE_TABLES;
+export type InstanceSchema = (typeof INSTANCE_SCHEMAS)[number];
 export type InstanceTable = (typeof INSTANCE_TABLES)[InstanceSchema][number];
-export type QualifiedInstanceTable = `manufacturing.${InstanceTable}`;
+export type QualifiedInstanceTable = `${InstanceSchema}.${InstanceTable}`;
 
 export function isInstanceSchema(value: string): value is InstanceSchema {
   return Object.hasOwn(INSTANCE_TABLES, value);
 }
 
 export function isInstanceTable(value: string): value is InstanceTable {
-  return (INSTANCE_TABLES.manufacturing as readonly string[]).includes(value);
+  return (INSTANCE_TABLES[ACTIVE_ONTOLOGY_SCHEMA] as readonly string[]).includes(value);
 }
 
 const connectionString = getPostgresConnectionString();

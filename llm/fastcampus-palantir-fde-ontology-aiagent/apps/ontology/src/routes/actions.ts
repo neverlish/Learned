@@ -1,7 +1,7 @@
 import { Validator, type Schema } from "@cfworker/json-schema";
 import { Hono } from "hono";
 import { sql } from "kysely";
-import { db, isInstanceSchema, isInstanceTable, META_SCHEMA, type ObjectTypeTable, type QualifiedInstanceTable } from "../db.ts";
+import { ACTIVE_ONTOLOGY_SCHEMA, db, isInstanceSchema, isInstanceTable, META_SCHEMA, type ObjectTypeTable, type QualifiedInstanceTable } from "../db.ts";
 import { businessActionHandlers } from "../actions/registry.ts";
 import { proposalApprove, proposalEscalate, proposalReject } from "../actions/shared/proposalActions.ts";
 import { ActionError, type ActionContext } from "../actions/types.ts";
@@ -20,7 +20,7 @@ const actionHandlers = {
 };
 
 function instanceTable(type: ObjectTypeTable): QualifiedInstanceTable | undefined {
-  if (type.schema !== "manufacturing" || !isInstanceSchema(type.schema) || !isInstanceTable(type.datasource_table)) {
+  if (type.schema !== ACTIVE_ONTOLOGY_SCHEMA || !isInstanceSchema(type.schema) || !isInstanceTable(type.datasource_table)) {
     return undefined;
   }
   return `${type.schema}.${type.datasource_table}` as QualifiedInstanceTable;
@@ -33,6 +33,7 @@ actionRoutes.post("/:type/:id/actions/:actionName", async (c) => {
     .selectFrom("object_type")
     .selectAll()
     .where("api_name", "=", typeApiName)
+    .where("schema", "=", ACTIVE_ONTOLOGY_SCHEMA)
     .executeTakeFirst();
 
   if (!objectType) return c.json({ error: "Object type not found" }, 404);
@@ -82,7 +83,7 @@ actionRoutes.post("/:type/:id/actions/:actionName", async (c) => {
   const instance = (await db
     .selectFrom(table)
     .selectAll()
-    .where(sql<boolean>`${sql.ref(idProperty.datasource_column)} = ${c.req.param("id")}`)
+    .where(sql<boolean>`${sql.id(idProperty.datasource_column)} = ${c.req.param("id")}`)
     .executeTakeFirst()) as InstanceRecord | undefined;
 
   if (!instance) return c.json({ error: "Object not found" }, 404);

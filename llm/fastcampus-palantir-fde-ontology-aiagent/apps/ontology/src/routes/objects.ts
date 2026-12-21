@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { sql } from "kysely";
 import {
   db,
+  ACTIVE_ONTOLOGY_SCHEMA,
   INSTANCE_TABLES,
   isInstanceSchema,
   isInstanceTable,
@@ -48,6 +49,7 @@ async function findType(apiName: string): Promise<ObjectTypeTable | undefined> {
     .selectFrom("object_type")
     .selectAll()
     .where("api_name", "=", apiName)
+    .where("schema", "=", ACTIVE_ONTOLOGY_SCHEMA)
     .executeTakeFirst();
   if (byApiName) return byApiName;
 
@@ -56,6 +58,7 @@ async function findType(apiName: string): Promise<ObjectTypeTable | undefined> {
     .selectFrom("object_type")
     .selectAll()
     .where(sql<boolean>`lower(name) = lower(${apiName})`)
+    .where("schema", "=", ACTIVE_ONTOLOGY_SCHEMA)
     .executeTakeFirst();
 }
 
@@ -184,7 +187,7 @@ objectRoutes.get("/:type", async (c) => {
       return c.json({ error: `Invalid datasource column for ${apiName}` }, 400);
     }
 
-    query = query.where(sql<boolean>`${sql.ref(property.datasource_column)} = ${value}`);
+    query = query.where(sql<boolean>`${sql.id(property.datasource_column)} = ${value}`);
   }
 
   const rows = await query.execute();
@@ -235,7 +238,7 @@ objectRoutes.post("/:type/query", async (c) => {
     if (!/^[a-z_][a-z0-9_]*$/.test(property.datasource_column)) {
       return c.json({ error: `Invalid datasource column for ${filter.property}` }, 400);
     }
-    const column = sql.ref(property.datasource_column);
+    const column = sql.id(property.datasource_column);
     const value = filter.value;
     switch (filter.op) {
       case "eq": query = query.where(sql<boolean>`${column} = ${value}`); break;
@@ -271,7 +274,7 @@ objectRoutes.get("/:type/:id", async (c) => {
   const instance = (await db
     .selectFrom(table)
     .selectAll()
-    .where(sql<boolean>`${sql.ref(idProperty.datasource_column)} = ${c.req.param("id")}`)
+    .where(sql<boolean>`${sql.id(idProperty.datasource_column)} = ${c.req.param("id")}`)
     .executeTakeFirst()) as InstanceRecord | undefined;
 
   if (!instance) return c.json({ error: "Object not found" }, 404);
@@ -324,7 +327,7 @@ objectRoutes.get("/:type/:id", async (c) => {
         target = (await db
           .selectFrom(targetTable)
           .selectAll()
-          .where(sql<boolean>`${sql.ref(targetId.datasource_column)} = ${foreignKey}`)
+          .where(sql<boolean>`${sql.id(targetId.datasource_column)} = ${foreignKey}`)
           .executeTakeFirst()) as InstanceRecord | undefined;
       }
     }
@@ -364,7 +367,7 @@ objectRoutes.get("/:type/:id", async (c) => {
       sources = (await db
         .selectFrom(sourceTable)
         .selectAll()
-        .where(sql<boolean>`${sql.ref(viaProperty.datasource_column)} = ${currentId}`)
+        .where(sql<boolean>`${sql.id(viaProperty.datasource_column)} = ${currentId}`)
         .execute()) as InstanceRecord[];
     }
 

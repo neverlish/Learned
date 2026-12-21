@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { db, INSTANCE_TABLES, isInstanceSchema, isInstanceTable, META_SCHEMA } from "../db.ts";
+import { ACTIVE_ONTOLOGY_SCHEMA, db, INSTANCE_TABLES, isInstanceSchema, isInstanceTable, META_SCHEMA, type QualifiedInstanceTable } from "../db.ts";
 
 export const metaRoutes = new Hono();
 
@@ -8,6 +8,7 @@ metaRoutes.get("/meta/types", async (c) => {
     .withSchema(META_SCHEMA)
     .selectFrom("object_type")
     .selectAll()
+    .where("schema", "=", ACTIVE_ONTOLOGY_SCHEMA)
     .orderBy("name")
     .execute();
 
@@ -16,7 +17,7 @@ metaRoutes.get("/meta/types", async (c) => {
     if (isInstanceSchema(type.schema) && isInstanceTable(type.datasource_table)
       && (INSTANCE_TABLES[type.schema] as readonly string[]).includes(type.datasource_table)) {
       const result = await db
-        .selectFrom(`${type.schema}.${type.datasource_table}` as `${typeof type.schema}.${typeof type.datasource_table}`)
+        .selectFrom(`${type.schema}.${type.datasource_table}` as QualifiedInstanceTable)
         .select(({ fn }) => fn.countAll<number>().as("count"))
         .executeTakeFirst();
       instance_count = Number(result?.count ?? 0);
@@ -53,6 +54,7 @@ metaRoutes.patch("/meta/types/:type", async (c) => {
     .updateTable("object_type")
     .set(updates)
     .where("api_name", "=", apiName)
+    .where("schema", "=", ACTIVE_ONTOLOGY_SCHEMA)
     .returningAll()
     .executeTakeFirst();
 
@@ -67,6 +69,7 @@ metaRoutes.get("/meta/types/:type", async (c) => {
     .selectFrom("object_type")
     .selectAll()
     .where("api_name", "=", apiName)
+    .where("schema", "=", ACTIVE_ONTOLOGY_SCHEMA)
     .executeTakeFirst();
 
   if (!objectType) return c.json({ error: "Object type not found" }, 404);
