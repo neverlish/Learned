@@ -75,12 +75,19 @@ export interface Database {
     status: string;
     current_temperature: string | null;
     commissioned_at: Date | null;
+    brewery_id: string;
+  };
+  "manufacturing.brewery": {
+    id: string;
+    name: string;
+    is_default: boolean;
   };
   "manufacturing.line": {
     id: string;
     name: string;
     status: string;
     commissioned_at: Date | null;
+    brewery_id: string;
   };
   "manufacturing.batch": {
     id: string;
@@ -182,7 +189,7 @@ export interface Database {
   };
 }
 
-export const ACTIVE_ONTOLOGY_SCHEMA = "insurance" as const;
+export const ACTIVE_ONTOLOGY_SCHEMA = "manufacturing" as const;
 export const META_SCHEMA = ACTIVE_ONTOLOGY_SCHEMA;
 export const INSTANCE_SCHEMAS = [ACTIVE_ONTOLOGY_SCHEMA] as const;
 
@@ -199,6 +206,7 @@ export const INSTANCE_TABLES = {
   ],
   manufacturing: [
     "tank",
+    "brewery",
     "line",
     "batch",
     "bottling_run",
