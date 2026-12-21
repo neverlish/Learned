@@ -1,0 +1,4 @@
+packages:
+  - apps/ontology
+  - apps/data-platform
+  - apps/agents
