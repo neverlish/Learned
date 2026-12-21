@@ -5,6 +5,7 @@ import { DateInput3 as DateInput } from "@blueprintjs/datetime2";
 import type { IconName } from "@blueprintjs/icons";
 import OntologyManager from "./OntologyManager";
 import BatchInvestigationWorkspace from "./BatchInvestigationWorkspace";
+import ProposalQueue from "./ProposalQueue";
 import "@blueprintjs/core/lib/css/blueprint.css";
 import "@blueprintjs/datetime2/lib/css/blueprint-datetime2.css";
 import "./styles.css";
@@ -307,14 +308,15 @@ function ObjectExplorer() {
 }
 
 export default function App() {
-  const [activeApp, setActiveApp] = useState<"manager" | "explorer" | "batch-investigation">("manager");
+  const [activeApp, setActiveApp] = useState<"manager" | "explorer" | "batch-investigation" | "proposals">("manager");
   return <div className="app-switcher-shell">
     <aside className="app-switcher"><div className="switcher-brand"><Icon icon="layers" /></div><div className="switcher-rule" />
       <Tooltip content="Ontology Manager" placement="right"><button aria-label="Ontology Manager" className={`switcher-button ${activeApp === "manager" ? "active" : ""}`} onClick={() => setActiveApp("manager")}><Icon icon="cube" /></button></Tooltip>
       <Tooltip content="Object Explorer" placement="right"><button aria-label="Object Explorer" className={`switcher-button ${activeApp === "explorer" ? "active" : ""}`} onClick={() => setActiveApp("explorer")}><Icon icon="search-template" /></button></Tooltip>
       <Tooltip content="Batch Investigation Workspace" placement="right"><button aria-label="Batch Investigation Workspace" className={`switcher-button ${activeApp === "batch-investigation" ? "active" : ""}`} onClick={() => setActiveApp("batch-investigation")}><Icon icon="timeline-area-chart" /></button></Tooltip>
+      <Tooltip content="Proposals Queue" placement="right"><button aria-label="Proposals Queue" className={`switcher-button ${activeApp === "proposals" ? "active" : ""}`} onClick={() => setActiveApp("proposals")}><Icon icon="clipboard" /></button></Tooltip>
       <div className="switcher-spacer" /><Tooltip content="Settings" placement="right"><button aria-label="Settings" className="switcher-button"><Icon icon="cog" /></button></Tooltip>
     </aside>
-    <div className="app-view">{activeApp === "manager" ? <OntologyManager /> : activeApp === "explorer" ? <ObjectExplorer /> : <BatchInvestigationWorkspace />}</div>
+    <div className="app-view">{activeApp === "manager" ? <OntologyManager /> : activeApp === "explorer" ? <ObjectExplorer /> : activeApp === "batch-investigation" ? <BatchInvestigationWorkspace /> : <ProposalQueue />}</div>
   </div>;
 }
