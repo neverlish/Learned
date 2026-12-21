@@ -46,6 +46,7 @@ export interface ActionTypeTable {
   object_type_id: string;
   description: string;
   parameter_schema: unknown;
+  allowed_callers: string[] | null;
 }
 
 export interface AuditLogTable {
@@ -61,6 +62,17 @@ export interface AuditLogTable {
   created_at: Generated<Date>;
 }
 
+export interface AccessLogTable {
+  id: Generated<string>;
+  caller_identity: string;
+  action_type: string;
+  target_type: string;
+  target_id: string;
+  decision: "allowed" | "denied";
+  reason: string;
+  timestamp: Generated<Date>;
+}
+
 export interface Database {
   // These keys stay unqualified so the same interfaces work with withSchema().
   object_type: ObjectTypeTable;
@@ -68,6 +80,7 @@ export interface Database {
   link: LinkTable;
   action_type: ActionTypeTable;
   audit_log: AuditLogTable;
+  access_log: AccessLogTable;
   "manufacturing.tank": {
     id: string;
     name: string;

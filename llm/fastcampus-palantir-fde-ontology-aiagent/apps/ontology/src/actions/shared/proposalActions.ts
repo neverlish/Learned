@@ -13,7 +13,7 @@ export interface ProposalDecisionParams {
   decisionNote?: string;
 }
 
-type Proposal = Database["insurance.proposal"];
+type Proposal = Database["manufacturing.proposal"];
 type ActionRegistry = typeof businessActionHandlers;
 type HandlerKey = keyof ActionRegistry;
 
@@ -33,7 +33,7 @@ async function decide(
 
   return withActionTransaction(context.db, async (trx) => {
     const proposal = await trx
-      .selectFrom("insurance.proposal")
+      .selectFrom("manufacturing.proposal")
       .selectAll()
       .where("id", "=", instance.id)
       .forUpdate()
@@ -96,7 +96,7 @@ async function decide(
     const reviewer = context.callerIdentity ?? "system";
     const reviewedAt = new Date();
     const updatedProposal = await trx
-      .updateTable("insurance.proposal")
+      .updateTable("manufacturing.proposal")
       .set({
         status: approved ? "approved" : "rejected",
         reviewed_by: reviewer,
@@ -107,7 +107,7 @@ async function decide(
       .returningAll()
       .executeTakeFirstOrThrow();
 
-    await trx.withSchema("insurance").insertInto("audit_log").values({
+    await trx.withSchema("manufacturing").insertInto("audit_log").values({
       action_type_id: context.action.id,
       action_api_name: context.action.api_name,
       target_type_id: context.objectType.id,
@@ -138,7 +138,7 @@ export const proposalEscalate: ActionHandler<Proposal, ProposalEscalateParams> =
   }
 
   return withActionTransaction(context.db, async (trx) => {
-    const proposal = await trx.selectFrom("insurance.proposal").selectAll()
+    const proposal = await trx.selectFrom("manufacturing.proposal").selectAll()
       .where("id", "=", instance.id).forUpdate().executeTakeFirst();
     if (!proposal) throw new ActionError(`Proposal ${instance.id} no longer exists.`, 409);
     if (proposal.status !== PROPOSAL_STATUSES[0]) {
@@ -147,13 +147,13 @@ export const proposalEscalate: ActionHandler<Proposal, ProposalEscalateParams> =
 
     const reviewer = context.callerIdentity ?? "system";
     const reviewedAt = new Date();
-    const updatedProposal = await trx.updateTable("insurance.proposal")
+    const updatedProposal = await trx.updateTable("manufacturing.proposal")
       .set({ status: "escalated", reviewed_by: reviewer, reviewed_at: reviewedAt, decision_note: params.note.trim() })
       .where("id", "=", proposal.id)
       .returningAll()
       .executeTakeFirstOrThrow();
 
-    await trx.withSchema("insurance").insertInto("audit_log").values({
+    await trx.withSchema("manufacturing").insertInto("audit_log").values({
       action_type_id: context.action.id,
       action_api_name: context.action.api_name,
       target_type_id: context.objectType.id,

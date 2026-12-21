@@ -52,6 +52,27 @@ actionRoutes.post("/:type/:id/actions/:actionName", async (c) => {
 
   if (!action) return c.json({ error: "Action not found" }, 404);
 
+  const callerIdentity = c.req.header("x-caller-identity")?.trim() || "system";
+  const callerList = action.allowed_callers;
+  const restricted = Array.isArray(callerList) && callerList.length > 0;
+  const allowed = !restricted || callerList.includes(callerIdentity);
+  const accessReason = !restricted
+    ? "No caller allow-list configured; access is unrestricted."
+    : allowed
+      ? "Caller identity is present in the action allow-list."
+      : "Caller identity is not present in the action allow-list.";
+
+  await db.withSchema(META_SCHEMA).insertInto("access_log").values({
+    caller_identity: callerIdentity,
+    action_type: `${objectType.api_name}.${action.api_name}`,
+    target_type: objectType.api_name,
+    target_id: c.req.param("id"),
+    decision: allowed ? "allowed" : "denied",
+    reason: accessReason,
+  }).executeTakeFirst();
+
+  if (!allowed) return c.json({ error: accessReason }, 403);
+
   let params: unknown;
   try {
     params = await c.req.json();
@@ -99,7 +120,7 @@ actionRoutes.post("/:type/:id/actions/:actionName", async (c) => {
     objectType,
     action,
     actor: c.req.header("x-actor")?.trim() || "anonymous",
-    callerIdentity: c.req.header("x-caller-identity")?.trim() || undefined,
+    callerIdentity,
   };
 
   try {
