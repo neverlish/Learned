@@ -288,7 +288,11 @@ export async function runAgent({ identity, prompt, tools, options = {} }: RunAge
     viewer.server.close();
     await viewer.closed;
     if (telemetrySdk) {
-      await telemetrySdk.shutdown();
+      try {
+        await telemetrySdk.shutdown();
+      } catch (error) {
+        console.error("Telemetry shutdown failed:", error instanceof Error ? error.message : String(error));
+      }
     }
   }
 }
