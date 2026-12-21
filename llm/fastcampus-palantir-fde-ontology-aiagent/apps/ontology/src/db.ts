@@ -162,9 +162,24 @@ export interface Database {
   };
   "insurance.customer": { id: string; name: string };
   "insurance.policy_template": { id: string; name: string; product_type: string };
-  "insurance.policy": { id: string; customer_id: string; policy_template_id: string; policy_type: string; status: string };
-  "insurance.coverage_clause": { id: string; policy_template_id: string | null; policy_id: string | null; effect: string; category: string; overrides_clause_id: string | null; text: string };
+  "insurance.policy": { id: string; customer_id: string; policy_template_id: string; policy_type: string; status: string; start_date: Date; end_date: Date; reporting_window_days: number };
+  "insurance.coverage_clause": { id: string; policy_template_id: string | null; policy_id: string | null; effect: string; category: string; overrides_clause_id: string | null; text: string; limit_amount: string | null };
   "insurance.customer_inquiry": { id: string; customer_id: string; question: string; incident_facts: string };
+  "insurance.claim": { id: string; policy_id: string | null; status: string; incident_date: Date; filed_date: Date; documents_complete: boolean; amount_claimed: string; narrative: string };
+  "insurance.data_issue": { id: string; claim_id: string; reason: string; status: "open" | "resolved" };
+  "insurance.proposal": {
+    id: string;
+    type: string;
+    target_id: string;
+    params: unknown;
+    rationale: string;
+    status: "pending" | "escalated" | "approved" | "rejected";
+    proposed_by: string;
+    proposed_at: Date;
+    reviewed_by: string | null;
+    reviewed_at: Date | null;
+    decision_note: string | null;
+  };
 }
 
 export const ACTIVE_ONTOLOGY_SCHEMA = "insurance" as const;
@@ -178,6 +193,9 @@ export const INSTANCE_TABLES = {
     "policy",
     "coverage_clause",
     "customer_inquiry",
+    "claim",
+    "data_issue",
+    "proposal",
   ],
   manufacturing: [
     "tank",
@@ -198,7 +216,7 @@ export type InstanceTable = (typeof INSTANCE_TABLES)[InstanceSchema][number];
 export type QualifiedInstanceTable = `${InstanceSchema}.${InstanceTable}`;
 
 export function isInstanceSchema(value: string): value is InstanceSchema {
-  return Object.hasOwn(INSTANCE_TABLES, value);
+  return (INSTANCE_SCHEMAS as readonly string[]).includes(value);
 }
 
 export function isInstanceTable(value: string): value is InstanceTable {

@@ -14,8 +14,8 @@ export function withActionTransaction<T>(
   db: ActionContext["db"],
   callback: (trx: Transaction<Database>) => Promise<T>,
 ): Promise<T> {
-  if ("transaction" in db) return db.transaction().execute(callback);
-  return callback(db);
+  if (db.isTransaction) return callback(db as Transaction<Database>);
+  return (db as Kysely<Database>).transaction().execute(callback);
 }
 
 export type ActionHandler<TInstance, TParams> = (
