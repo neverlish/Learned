@@ -1,5 +1,5 @@
 import type { Database } from "../../db.ts";
-import { ActionError, type ActionHandler } from "../types.ts";
+import { ActionError, type ActionHandler, withActionTransaction } from "../types.ts";
 
 export interface BatchDeferStartParams {
   newPlannedStart: string;
@@ -29,7 +29,7 @@ export const batchDeferStart: ActionHandler<Batch, BatchDeferStartParams> = asyn
     throw new ActionError("newPlannedStart must be in the future.");
   }
 
-  return context.db.transaction().execute(async (trx) => {
+  return withActionTransaction(context.db, async (trx) => {
     const currentBatch = await trx
       .selectFrom("manufacturing.batch")
       .selectAll()
@@ -56,7 +56,7 @@ export const batchDeferStart: ActionHandler<Batch, BatchDeferStartParams> = asyn
       .executeTakeFirstOrThrow();
 
     await trx
-      .withSchema(context.objectType.schema)
+      .withSchema("manufacturing")
       .insertInto("audit_log")
       .values({
         action_type_id: context.action.id,
@@ -64,8 +64,11 @@ export const batchDeferStart: ActionHandler<Batch, BatchDeferStartParams> = asyn
         target_type_id: context.objectType.id,
         target_type_api_name: context.objectType.api_name,
         target_id: instance.id,
-        actor: context.actor,
-        params: { newPlannedStart: params.newPlannedStart },
+        actor: context.callerIdentity ?? "system",
+        params: {
+          newPlannedStart: params.newPlannedStart,
+          ...(context.authorizedByProposal ? { authorizedByProposal: context.authorizedByProposal } : {}),
+        },
         result: updatedBatch,
       })
       .executeTakeFirst();

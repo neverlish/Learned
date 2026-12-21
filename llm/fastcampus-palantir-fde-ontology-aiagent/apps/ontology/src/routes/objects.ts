@@ -15,6 +15,32 @@ export const objectRoutes = new Hono();
 
 type InstanceRecord = Record<string, unknown>;
 
+function validatePropertyValue(property: PropertyTable, value: unknown): string | undefined {
+  if (value === null) return property.required ? "must not be null" : undefined;
+
+  switch (property.data_type) {
+    case "string":
+    case "text":
+      return typeof value === "string" ? undefined : "must be a string";
+    case "integer":
+      return typeof value === "number" && Number.isInteger(value) ? undefined : "must be an integer";
+    case "number":
+      return typeof value === "number" && Number.isFinite(value) ? undefined : "must be a finite number";
+    case "boolean":
+      return typeof value === "boolean" ? undefined : "must be a boolean";
+    case "datetime":
+      return typeof value === "string" && !Number.isNaN(Date.parse(value)) ? undefined : "must be a valid datetime string";
+    case "json":
+      return undefined;
+    case "string[]":
+      return Array.isArray(value) && value.every((item) => typeof item === "string")
+        ? undefined
+        : "must be an array of strings";
+    default:
+      return `uses unsupported metadata type '${property.data_type}'`;
+  }
+}
+
 async function findType(apiName: string): Promise<ObjectTypeTable | undefined> {
   const byApiName = await db
     .withSchema(META_SCHEMA)
@@ -62,6 +88,68 @@ function cardinalityIsArray(cardinality: string, direction: "outbound" | "inboun
   if (direction === "outbound") return cardinality === "one_to_many";
   return cardinality === "many_to_one";
 }
+
+objectRoutes.post("/:type", async (c) => {
+  const objectType = await findType(c.req.param("type"));
+  if (!objectType) return c.json({ error: "Object type not found" }, 404);
+
+  const table = validatedInstanceTable(objectType);
+  if (!table) return c.json({ error: "Object type has an unsupported datasource" }, 400);
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Request body must contain valid JSON" }, 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return c.json({ error: "Request body must be a JSON object" }, 400);
+  }
+
+  const properties = await typeProperties(objectType.id);
+  const propertyByApiName = new Map(properties.map((property) => [property.api_name, property]));
+  const input = body as Record<string, unknown>;
+  const values: Record<string, unknown> = {};
+  const errors: Record<string, string> = {};
+
+  for (const apiName of Object.keys(input)) {
+    if (!propertyByApiName.has(apiName)) errors[apiName] = "is not a property of this object type";
+  }
+  for (const property of properties) {
+    if (!/^[a-z_][a-z0-9_]*$/.test(property.datasource_column)) {
+      return c.json({ error: `Invalid datasource column for ${property.api_name}` }, 500);
+    }
+    const hasValue = Object.hasOwn(input, property.api_name);
+    if (!hasValue) {
+      if (property.required) errors[property.api_name] = "is required";
+      continue;
+    }
+
+    const value = input[property.api_name];
+    const validationError = validatePropertyValue(property, value);
+    if (validationError) {
+      errors[property.api_name] = validationError;
+      continue;
+    }
+    values[property.datasource_column] = value;
+  }
+
+  if (Object.keys(errors).length) {
+    return c.json({ error: "Object properties are invalid", details: errors }, 400);
+  }
+  if (!Object.keys(values).length) {
+    return c.json({ error: "At least one property value is required" }, 400);
+  }
+
+  const created = await db
+    .insertInto(table)
+    .values(values as never)
+    .returningAll()
+    .executeTakeFirst();
+  if (!created) return c.json({ error: "Object could not be created" }, 500);
+
+  return c.json({ type: objectType.api_name, data: created }, 201);
+});
 
 objectRoutes.get("/:type", async (c) => {
   const objectType = await findType(c.req.param("type"));

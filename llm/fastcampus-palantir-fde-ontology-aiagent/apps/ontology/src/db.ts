@@ -3,32 +3,32 @@ import pg from "pg";
 import { getPostgresConnectionString } from "../../../postgres-connection.ts";
 
 export interface ObjectTypeTable {
-  id: Generated<string>;
+  id: string;
   api_name: string;
   name: string;
   description: string | null;
-  status: Generated<string>;
-  visibility: Generated<string>;
+  status: string;
+  visibility: string;
   point_of_contact: string | null;
-  edits_enabled: Generated<boolean>;
+  edits_enabled: boolean;
   schema: string;
   datasource_table: string;
 }
 
 export interface PropertyTable {
-  id: Generated<string>;
+  id: string;
   api_name: string;
   name: string;
   object_type_id: string;
   data_type: string;
-  required: Generated<boolean>;
-  is_title: Generated<boolean>;
-  is_primary_key: Generated<boolean>;
+  required: boolean;
+  is_title: boolean;
+  is_primary_key: boolean;
   datasource_column: string;
 }
 
 export interface LinkTable {
-  id: Generated<string>;
+  id: string;
   api_name: string;
   name: string;
   inverse_api_name: string;
@@ -40,7 +40,7 @@ export interface LinkTable {
 }
 
 export interface ActionTypeTable {
-  id: Generated<string>;
+  id: string;
   api_name: string;
   name: string;
   object_type_id: string;
@@ -136,6 +136,19 @@ export interface Database {
     notes: string | null;
     tested_by: string;
   };
+  "manufacturing.proposal": {
+    id: string;
+    type: string;
+    target_id: string;
+    params: unknown;
+    rationale: string;
+    status: "pending" | "approved" | "rejected";
+    proposed_by: string;
+    proposed_at: Date;
+    reviewed_by: string | null;
+    reviewed_at: Date | null;
+    decision_note: string | null;
+  };
 }
 
 export const META_SCHEMA = "manufacturing" as const;
@@ -150,6 +163,7 @@ export const INSTANCE_TABLES = {
     "operator",
     "recipe",
     "quality_test",
+    "proposal",
   ],
 } as const;
 

@@ -2,8 +2,8 @@ import { Validator, type Schema } from "@cfworker/json-schema";
 import { Hono } from "hono";
 import { sql } from "kysely";
 import { db, isInstanceSchema, isInstanceTable, META_SCHEMA, type ObjectTypeTable, type QualifiedInstanceTable } from "../db.ts";
-import { batchDeferStart } from "../actions/manufacturing/batchDeferStart.ts";
-import { tankScheduleMaintenance } from "../actions/manufacturing/tankScheduleMaintenance.ts";
+import { businessActionHandlers } from "../actions/registry.ts";
+import { proposalApprove, proposalReject } from "../actions/shared/proposalActions.ts";
 import { ActionError, type ActionContext } from "../actions/types.ts";
 
 export const actionRoutes = new Hono();
@@ -13,8 +13,9 @@ type InstanceRecord = Record<string, unknown>;
 // The implementations keep their concrete instance and parameter types; this
 // map is the intentionally dynamic dispatch boundary from URL metadata.
 const actionHandlers = {
-  "batch.deferStart": batchDeferStart,
-  "tank.scheduleMaintenance": tankScheduleMaintenance,
+  ...businessActionHandlers,
+  "proposal.approve": proposalApprove,
+  "proposal.reject": proposalReject,
 };
 
 function instanceTable(type: ObjectTypeTable): QualifiedInstanceTable | undefined {
@@ -96,6 +97,7 @@ actionRoutes.post("/:type/:id/actions/:actionName", async (c) => {
     objectType,
     action,
     actor: c.req.header("x-actor")?.trim() || "anonymous",
+    callerIdentity: c.req.header("x-caller-identity")?.trim() || undefined,
   };
 
   try {

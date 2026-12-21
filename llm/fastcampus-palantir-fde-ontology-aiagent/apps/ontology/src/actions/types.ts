@@ -1,11 +1,21 @@
-import type { Kysely } from "kysely";
+import type { Kysely, Transaction } from "kysely";
 import type { ActionTypeTable, Database, ObjectTypeTable } from "../db.ts";
 
 export interface ActionContext {
-  db: Kysely<Database>;
+  db: Kysely<Database> | Transaction<Database>;
   objectType: ObjectTypeTable;
   action: ActionTypeTable;
   actor: string;
+  callerIdentity?: string;
+  authorizedByProposal?: string;
+}
+
+export function withActionTransaction<T>(
+  db: ActionContext["db"],
+  callback: (trx: Transaction<Database>) => Promise<T>,
+): Promise<T> {
+  if ("transaction" in db) return db.transaction().execute(callback);
+  return callback(db);
 }
 
 export type ActionHandler<TInstance, TParams> = (
