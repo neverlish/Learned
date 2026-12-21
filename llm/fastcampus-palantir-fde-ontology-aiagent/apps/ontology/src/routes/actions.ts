@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { sql } from "kysely";
 import { db, isInstanceSchema, isInstanceTable, META_SCHEMA, type ObjectTypeTable, type QualifiedInstanceTable } from "../db.ts";
 import { businessActionHandlers } from "../actions/registry.ts";
-import { proposalApprove, proposalReject } from "../actions/shared/proposalActions.ts";
+import { proposalApprove, proposalEscalate, proposalReject } from "../actions/shared/proposalActions.ts";
 import { ActionError, type ActionContext } from "../actions/types.ts";
 
 export const actionRoutes = new Hono();
@@ -16,6 +16,7 @@ const actionHandlers = {
   ...businessActionHandlers,
   "proposal.approve": proposalApprove,
   "proposal.reject": proposalReject,
+  "proposal.escalate": proposalEscalate,
 };
 
 function instanceTable(type: ObjectTypeTable): QualifiedInstanceTable | undefined {

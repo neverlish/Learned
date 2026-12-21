@@ -88,6 +88,7 @@ export interface Database {
     target_volume: string;
     status: string;
     planned_start: Date;
+    planned_transfer_at: Date | null;
     current_sugar_level: string | null;
     current_temperature: string | null;
     days_fermenting: string | null;
@@ -142,12 +143,22 @@ export interface Database {
     target_id: string;
     params: unknown;
     rationale: string;
-    status: "pending" | "approved" | "rejected";
+    status: "pending" | "escalated" | "approved" | "rejected";
     proposed_by: string;
     proposed_at: Date;
     reviewed_by: string | null;
     reviewed_at: Date | null;
     decision_note: string | null;
+  };
+  "manufacturing.flag_log": {
+    id: string;
+    batch_id: string;
+    reason: string;
+    severity: "low" | "medium" | "high";
+    status: "open" | "resolved" | "dismissed";
+    flagged_by: string;
+    flagged_at: Date;
+    resolved_at: Date | null;
   };
 }
 
@@ -164,6 +175,7 @@ export const INSTANCE_TABLES = {
     "recipe",
     "quality_test",
     "proposal",
+    "flag_log",
   ],
 } as const;
 

@@ -17,8 +17,8 @@ type Proposal = Database["manufacturing.proposal"];
 type ActionRegistry = typeof businessActionHandlers;
 type HandlerKey = keyof ActionRegistry;
 
-function pendingStatus(status: string): boolean {
-  return status === PROPOSAL_STATUSES[0];
+function reviewableStatus(status: string): boolean {
+  return status === PROPOSAL_STATUSES[0] || status === PROPOSAL_STATUSES[1];
 }
 
 async function decide(
@@ -39,8 +39,8 @@ async function decide(
       .forUpdate()
       .executeTakeFirst();
     if (!proposal) throw new ActionError(`Proposal ${instance.id} no longer exists.`, 409);
-    if (!pendingStatus(proposal.status)) {
-      throw new ActionError(`Proposal ${instance.id} has already been ${proposal.status}.`, 409);
+    if (!reviewableStatus(proposal.status)) {
+      throw new ActionError(`Proposal ${instance.id} must be pending or escalated to be reviewed (status: '${proposal.status}').`, 409);
     }
 
     let actionResult: unknown;
@@ -101,7 +101,7 @@ async function decide(
         status: approved ? "approved" : "rejected",
         reviewed_by: reviewer,
         reviewed_at: reviewedAt,
-        decision_note: params?.decisionNote ?? null,
+        decision_note: params?.decisionNote ?? proposal.decision_note,
       })
       .where("id", "=", proposal.id)
       .returningAll()
@@ -127,4 +127,44 @@ export const proposalApprove: ActionHandler<Proposal, ProposalDecisionParams> = 
 
 export const proposalReject: ActionHandler<Proposal, ProposalDecisionParams> = (instance, params, context) =>
   decide(instance, params, context, false);
+
+export interface ProposalEscalateParams {
+  note: string;
+}
+
+export const proposalEscalate: ActionHandler<Proposal, ProposalEscalateParams> = async (instance, params, context) => {
+  if (!params || typeof params.note !== "string" || !params.note.trim()) {
+    throw new ActionError("note is required.");
+  }
+
+  return withActionTransaction(context.db, async (trx) => {
+    const proposal = await trx.selectFrom("manufacturing.proposal").selectAll()
+      .where("id", "=", instance.id).forUpdate().executeTakeFirst();
+    if (!proposal) throw new ActionError(`Proposal ${instance.id} no longer exists.`, 409);
+    if (proposal.status !== PROPOSAL_STATUSES[0]) {
+      throw new ActionError(`Proposal ${instance.id} can only be escalated while pending.`, 409);
+    }
+
+    const reviewer = context.callerIdentity ?? "system";
+    const reviewedAt = new Date();
+    const updatedProposal = await trx.updateTable("manufacturing.proposal")
+      .set({ status: "escalated", reviewed_by: reviewer, reviewed_at: reviewedAt, decision_note: params.note.trim() })
+      .where("id", "=", proposal.id)
+      .returningAll()
+      .executeTakeFirstOrThrow();
+
+    await trx.withSchema("manufacturing").insertInto("audit_log").values({
+      action_type_id: context.action.id,
+      action_api_name: context.action.api_name,
+      target_type_id: context.objectType.id,
+      target_type_api_name: context.objectType.api_name,
+      target_id: String(proposal.id),
+      actor: reviewer,
+      params: { note: params.note.trim() },
+      result: updatedProposal,
+    }).executeTakeFirst();
+
+    return updatedProposal;
+  });
+};
 

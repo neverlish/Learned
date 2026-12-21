@@ -21,6 +21,7 @@ function validatePropertyValue(property: PropertyTable, value: unknown): string 
   switch (property.data_type) {
     case "string":
     case "text":
+    case "enum":
       return typeof value === "string" ? undefined : "must be a string";
     case "integer":
       return typeof value === "number" && Number.isInteger(value) ? undefined : "must be an integer";

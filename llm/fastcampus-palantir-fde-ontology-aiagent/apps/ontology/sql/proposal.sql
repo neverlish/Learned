@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS manufacturing.proposal (
   target_id TEXT NOT NULL,
   params JSONB NOT NULL DEFAULT '{}'::jsonb,
   rationale TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'escalated', 'approved', 'rejected')),
   proposed_by TEXT NOT NULL,
   proposed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   reviewed_by TEXT,

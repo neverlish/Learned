@@ -361,3 +361,152 @@ ON CONFLICT (id) DO UPDATE SET
   last_operator_note = EXCLUDED.last_operator_note;
 
 COMMIT;
+BEGIN;
+
+CREATE TABLE IF NOT EXISTS manufacturing.flag_log (
+  id TEXT PRIMARY KEY,
+  batch_id TEXT NOT NULL REFERENCES manufacturing.batch(id),
+  reason TEXT NOT NULL,
+  severity TEXT NOT NULL CHECK (severity IN ('low', 'medium', 'high')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+  flagged_by TEXT NOT NULL,
+  flagged_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ
+);
+
+INSERT INTO manufacturing.object_type (api_name, name, description, "schema", datasource_table)
+VALUES ('flagLog', 'Flag Log', 'Operational flags raised against production batches', 'manufacturing', 'flag_log')
+ON CONFLICT (api_name) DO UPDATE SET
+  name = EXCLUDED.name,
+  description = EXCLUDED.description,
+  "schema" = EXCLUDED."schema",
+  datasource_table = EXCLUDED.datasource_table;
+
+INSERT INTO manufacturing.property (
+  object_type_id, api_name, name, data_type, required, is_title, is_primary_key, datasource_column
+)
+SELECT ot.id, p.api_name, p.name, p.data_type, p.required, p.is_title, p.is_primary_key, p.datasource_column
+FROM (VALUES
+  ('id', 'ID', 'string', TRUE, TRUE, TRUE, 'id'),
+  ('batchId', 'Batch', 'string', TRUE, FALSE, FALSE, 'batch_id'),
+  ('reason', 'Reason', 'string', TRUE, FALSE, FALSE, 'reason'),
+  ('severity', 'Severity', 'enum', TRUE, FALSE, FALSE, 'severity'),
+  ('status', 'Status', 'enum', TRUE, FALSE, FALSE, 'status'),
+  ('flaggedBy', 'Flagged By', 'string', TRUE, FALSE, FALSE, 'flagged_by'),
+  ('flaggedAt', 'Flagged At', 'datetime', TRUE, FALSE, FALSE, 'flagged_at'),
+  ('resolvedAt', 'Resolved At', 'datetime', FALSE, FALSE, FALSE, 'resolved_at')
+) AS p(api_name, name, data_type, required, is_title, is_primary_key, datasource_column)
+JOIN manufacturing.object_type AS ot ON ot.api_name = 'flagLog'
+ON CONFLICT (object_type_id, api_name) DO UPDATE SET
+  name = EXCLUDED.name,
+  data_type = EXCLUDED.data_type,
+  required = EXCLUDED.required,
+  is_title = EXCLUDED.is_title,
+  is_primary_key = EXCLUDED.is_primary_key,
+  datasource_column = EXCLUDED.datasource_column;
+
+INSERT INTO manufacturing.link (
+  api_name, name, inverse_api_name, inverse_name, source_type_id, target_type_id, via_property_id, cardinality
+)
+SELECT 'batch', 'Batch', 'flagLogs', 'Flag Logs', flag_type.id, batch_type.id, prop.id, 'many_to_one'
+FROM manufacturing.object_type AS flag_type
+JOIN manufacturing.object_type AS batch_type ON batch_type.api_name = 'batch'
+JOIN manufacturing.property AS prop ON prop.object_type_id = flag_type.id AND prop.api_name = 'batchId'
+WHERE flag_type.api_name = 'flagLog'
+  AND NOT EXISTS (
+    SELECT 1 FROM manufacturing.link AS existing
+    WHERE existing.source_type_id = flag_type.id AND existing.api_name = 'batch'
+  );
+
+INSERT INTO manufacturing.action_type (object_type_id, api_name, name, description, parameter_schema)
+SELECT ot.id,
+  'flag',
+  'Flag Batch',
+  'Create an open operational flag for the batch without changing its status',
+  '{
+    "type": "object",
+    "properties": {
+      "reason": { "type": "string", "minLength": 1 },
+      "severity": { "type": "string", "enum": ["low", "medium", "high"] }
+    },
+    "required": ["reason", "severity"],
+    "additionalProperties": false
+  }'::jsonb
+FROM manufacturing.object_type AS ot
+WHERE ot.api_name = 'batch'
+  AND NOT EXISTS (
+    SELECT 1 FROM manufacturing.action_type AS existing
+    WHERE existing.object_type_id = ot.id AND existing.api_name = 'flag'
+  );
+
+COMMIT;
+BEGIN;
+
+ALTER TABLE manufacturing.batch
+  ADD COLUMN IF NOT EXISTS planned_transfer_at TIMESTAMPTZ;
+
+INSERT INTO manufacturing.property (
+  object_type_id, api_name, name, data_type, required, is_title, is_primary_key, datasource_column
+)
+SELECT ot.id, 'plannedTransferAt', 'Planned Transfer', 'datetime', FALSE, FALSE, FALSE, 'planned_transfer_at'
+FROM manufacturing.object_type AS ot
+WHERE ot.api_name = 'batch'
+  AND NOT EXISTS (
+    SELECT 1 FROM manufacturing.property AS p
+    WHERE p.object_type_id = ot.id AND p.api_name = 'plannedTransferAt'
+  );
+
+INSERT INTO manufacturing.action_type (object_type_id, api_name, name, description, parameter_schema)
+SELECT ot.id, action.api_name, action.name, action.description, action.parameter_schema::jsonb
+FROM manufacturing.object_type AS ot
+CROSS JOIN (VALUES
+  ('placeOnHold', 'Place Batch on Hold',
+   'Place a fermenting or conditioning batch on hold for a documented safety or contamination concern',
+   '{"type":"object","properties":{"reason":{"type":"string","minLength":1}},"required":["reason"],"additionalProperties":false}'),
+  ('extendRest', 'Extend Rest',
+   'Push this batch''s planned transfer later by the specified number of days without changing other batches',
+   '{"type":"object","properties":{"additionalDays":{"type":"number","exclusiveMinimum":0}},"required":["additionalDays"],"additionalProperties":false}'),
+  ('scheduleEarlyTransfer', 'Schedule Early Transfer',
+   'Move this batch''s planned transfer earlier when staying in current conditions is a risk; vessel availability is not validated',
+   '{"type":"object","properties":{"plannedAt":{"type":"string","format":"date-time"}},"required":["plannedAt"],"additionalProperties":false}')
+) AS action(api_name, name, description, parameter_schema)
+WHERE ot.api_name = 'batch'
+  AND NOT EXISTS (
+    SELECT 1 FROM manufacturing.action_type AS existing
+    WHERE existing.object_type_id = ot.id AND existing.api_name = action.api_name
+  );
+
+COMMIT;
+
+UPDATE manufacturing.property AS property
+SET required = FALSE
+FROM manufacturing.object_type AS object_type
+WHERE object_type.id = property.object_type_id
+  AND object_type.api_name = 'proposal'
+  AND property.api_name = 'id';
+BEGIN;
+
+ALTER TABLE manufacturing.proposal
+  DROP CONSTRAINT IF EXISTS proposal_status_check;
+ALTER TABLE manufacturing.proposal
+  ADD CONSTRAINT proposal_status_check CHECK (status IN ('pending', 'escalated', 'approved', 'rejected'));
+
+INSERT INTO manufacturing.action_type (object_type_id, api_name, name, description, parameter_schema)
+SELECT ot.id,
+  'escalate',
+  'Escalate Proposal',
+  'Escalate a pending proposal with a note for further human review',
+  '{
+    "type": "object",
+    "properties": { "note": { "type": "string", "minLength": 1 } },
+    "required": ["note"],
+    "additionalProperties": false
+  }'::jsonb
+FROM manufacturing.object_type AS ot
+WHERE ot.api_name = 'proposal'
+  AND NOT EXISTS (
+    SELECT 1 FROM manufacturing.action_type AS existing
+    WHERE existing.object_type_id = ot.id AND existing.api_name = 'escalate'
+  );
+
+COMMIT;
