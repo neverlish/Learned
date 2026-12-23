@@ -1,0 +1,17 @@
+[[
+  "name" : "FusekiQuery",
+  "category" : "Custom",
+  "parameters" : [
+    "place" : new StringDataType(),
+    "sparql" : new StringDataType()
+  ],
+  "results" : [
+    "secCount"      : new IntegerDataType(),
+    "guideCount"    : new IntegerDataType(),
+    "cashierCount"  : new IntegerDataType(),
+    "staffFinal"    : new IntegerDataType(),
+    "ctxCongestion" : new StringDataType(),
+    "forecastTime"  : new StringDataType()
+  ],
+  "displayName" : "FusekiQuery"
+]]
