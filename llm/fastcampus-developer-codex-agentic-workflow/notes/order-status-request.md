@@ -17,30 +17,26 @@
 
 결제 실패 상태 처리해줘
 
-## repo를 짚은 문장
+## 확인된 사실
 
-구조:
-src/server.ts   — 진입점, 라우터 등록
-src/store.ts    — 타입·OrderStatus 정의, 인메모리 Map
-src/orders.ts   — POST /orders, GET /orders/:id. 주문 생성 시점에 재고를 차감함
-src/payments.ts — POST /orders/:id/pay. cardToken이 "FAIL"로 시작하면 실패
-src/admin.ts    — GET /admin/orders. 표시 상태를 결제 이력에서 유도함
-tests/orders.test.ts · package.json (dev/test/lint/typecheck)
+- `OrderStatus` 선언에는 `pending`, `paid`, `payment_failed`, `cancelled`, `refunded`가 있습니다. — `src/store.ts`
+- 주문과 상품은 `Map`에 저장되고 결제 시도는 배열에 저장됩니다. — `src/store.ts`
+- `POST /orders`는 항목 형식과 상품 존재를 확인하고 `pending` 주문을 저장합니다. 주문 생성 처리에는 재고 차감이 없습니다. — `src/orders.ts`
+- `GET /orders/:id`는 저장된 주문을 응답하고, 주문이 없으면 404를 반환합니다. — `src/orders.ts`
+- 결제 라우터는 `/orders` 아래에 등록되고, `POST /orders/:id/pay`를 처리합니다. — `src/server.ts`, `src/payments.ts`
+- 결제 토큰을 trim한 뒤 `FAIL`로 시작하는지 확인합니다. 실패이면 결제 시도를 기록하고 주문 상태를 `payment_failed`로 바꾸며 402를 반환합니다. 실패 처리에서 주문 Map 삭제는 없습니다. — `src/payments.ts`, `src/store.ts`
+- 결제 가능한 상태는 `pending` 또는 `payment_failed`입니다. — `src/payments.ts`
+- 성공 처리 전에 주문 항목별 재고를 확인하며, 같은 상품이 여러 항목에 있으면 수량을 합산합니다. 재고가 부족하면 409를 반환합니다. — `src/payments.ts`
+- 결제가 성공하면 주문 항목 수량만큼 재고를 차감하고 주문 상태를 `paid`로 바꾸며 성공 시도를 기록합니다. — `src/payments.ts`, `src/store.ts`
+- 관리자 목록은 `/admin/orders`에 등록되어 있고, 주문 상태를 그대로 포함합니다. `payment_failed` 주문에는 가장 최근 실패 시도의 금액과 시각을 `paymentFailure`로 포함합니다. — `src/server.ts`, `src/admin.ts`
+- 테스트에는 주문 생성 시 재고 유지, 결제 성공 시 차감, 실패 주문 조회와 재고 유지, 관리자 실패 정보, 실패 후 재결제와 중복 결제 차단 검증이 있습니다. — `tests/orders.test.ts`
+- `package.json`에는 `test`, `typecheck`, `lint` 스크립트가 정의되어 있습니다. 스크립트 정의는 실행 결과를 뜻하지 않습니다. — `package.json`
 
-그런데 현재 OrderStatus에는 pending, paid, cancelled 세 개뿐입니다. 지금은 결제가 실패하면 payments.ts가 주문을 Map에서 삭제해버립니다.
+## 추정
 
-## 짚은 데 없는 문장
-
-수정 대상은 다섯 곳입니다.
-
-- `src/store.ts`: `OrderStatus`에 `payment_failed`, `refunded`를 추가합니다.
-- `src/orders.ts`: `POST /orders`에서 재고를 차감하는 반복문을 제거합니다.
-- `src/payments.ts`: 실패 시 주문을 삭제하는 대신 상태를 `payment_failed`로 바꾸고 실패 이력을 남깁니다. 성공 처리에서만 재고를 차감합니다.
-- `src/admin.ts`: 결제 이력의 실패를 `payment_failed`로 표시하고, 실패 금액과 시각을 함께 응답합니다.
-- `tests/orders.test.ts`: 실패 주문의 200 조회, 상태 보존, 재고 유지, 관리자 실패 정보와 성공 결제 시 재고 차감을 검증합니다.
-
-`npm test`와 `npm run typecheck`로 완료 조건을 확인합니다.
-
-결제 실패 시 주문을 삭제하지 않고 `payment_failed`로 보존하겠습니다. `FAIL`로 시작하는 카드 토큰은 결제 이력에 실패 기록을 남기고 `402 Payment Required`를 반환하도록 처리합니다. `payment_failed` 주문은 새 카드 토큰으로 재결제할 수 있게 하며, 재결제 성공 시에만 재고를 한 번 차감하고 상태를 `paid`로 전환합니다.
-
-테스트는 다음 다섯 흐름을 포함합니다: 실패 주문 조회, 실패 시 재고 유지, 관리자 실패 정보 조회, 재결제 성공, 성공 후 중복 재고 차감 방지.
+- “그런데 현재 OrderStatus에는 pending, paid, cancelled 세 개뿐입니다. 지금은 결제가 실패하면 payments.ts가 주문을 Map에서 삭제해버립니다.”라는 E1 문장은 현재 코드와 일치하지 않습니다. 현재 코드 상태를 설명하는 사실로 확인되지 않습니다. — 대조 대상: `src/store.ts`, `src/payments.ts`
+- “수정 대상은 다섯 곳입니다.”와 이어지는 파일별 수정 내용은 당시의 변경 제안입니다. 현재 코드에서 동작 일부는 확인되지만, 이 문장만으로 변경 이력이나 제안의 필요성이 확인되지는 않습니다. — 대조 대상: `src/store.ts`, `src/orders.ts`, `src/payments.ts`, `src/admin.ts`, `tests/orders.test.ts`
+- “`npm test`와 `npm run typecheck`로 완료 조건을 확인합니다.”는 검증 계획입니다. 코드와 `package.json`만으로 해당 명령의 실행 여부나 통과 여부는 확인되지 않습니다. — 대조 대상: `package.json`
+- “새 카드 토큰으로 재결제”는 코드에서 확인되지 않습니다. 결제 시도에 토큰을 보존하거나 이전 토큰과 비교하는 동작은 없습니다. — `src/payments.ts`, `src/store.ts`
+- 결제 성공 때 재고가 한 번 차감되고 이미 `paid`인 주문의 재결제가 거부되는 동작은 코드와 테스트에서 확인됩니다. 다만 이것이 업무 정책으로 적절한지는 코드만으로 판단할 수 없습니다. — `src/payments.ts`, `tests/orders.test.ts`
+- 상태 목록이 사업 기준에 맞는지, 재고 차감 시점과 실패 주문 보존이 올바른 정책인지는 코드 사실이 아니라 요청에서 정한 정책입니다. — 관련 원문은 `## 요청 원문`에 있습니다.
