@@ -21,3 +21,16 @@ Lab checks documented in `INTRO.md`:
 
 - `node labs/tools/check.mjs env` — check the lab environment.
 - `node labs/tools/check.mjs NN` — run the cumulative self-check through lab `NN`.
+
+## Rules
+
+- Do not decide unresolved business or product policy from existing code or assumptions; ask the user and wait for an answer before making changes that depend on that policy, because implementation behavior is not approval of a policy.
+- Do not hide failures or silently substitute a fallback result; keep failures visible so behavior and verification remain reviewable.
+- Do not change application state behavior without adding or updating a test for the requested behavior; otherwise regressions can pass unnoticed.
+- Do not connect the educational payment flow to a real payment service; real transactions can have external financial effects beyond this repository's local behavior.
+
+## Before Final Response
+
+- Summarize the changed files and the scope of the work.
+- List each verification command that was run with its result; identify checks that were not run, and never report an unrun check as passed.
+- State remaining risks, blockers, or unresolved decisions; say when none were identified.
