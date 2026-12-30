@@ -1,0 +1,68 @@
+# Lab 09 — Plan-first template 만들기
+
+## 0. 이 랩이 끝나면
+
+- Issue를 읽은 뒤 바로 구현하지 않고, 구현 계획이 답해야 할 질문을 구조화합니다.
+- 수정 후보 파일과 먼저 읽을 파일, 작업 순서와 검증 근거를 구분합니다.
+- 재사용 가능한 `docs/templates/implementation-plan.md`를 완성합니다.
+- Codex의 diff와 Review mode를 사용해 계획 구조를 검토하고 승인한 문제만 고칩니다.
+- 사람이 계획을 승인하기 전에는 `src/`와 `tests/` 수정으로 넘어가지 않는 흐름을 만듭니다.
+- 예상 소요 시간은 45분입니다.
+
+## 1. 시작 전 상태 확인
+
+- Lab 08의 Issue template과 `notes/issue-draft-l08.md`가 있어야 합니다.
+- `docs/order-policy.md`, `docs/payment-policy.md`, `docs/inventory-policy.md`가 있어야 합니다.
+- 앱 코드는 v0이며 이번 lab에서는 `src/`와 `tests/`를 수정하지 않습니다.
+- `docs/templates/`에는 `workflow-skeleton.md`만 있어야 합니다.
+- 실제 Issue의 implementation plan은 Lab 12에서 처음 작성합니다. 이번 lab에서는 특정 Issue의 답이 들어가지 않은 재사용 template만 만듭니다.
+
+## 2. 실습 목표와 산출물
+
+| 단계 | 커리큘럼 목표 | 핵심 작업 | 결과 |
+| --- | --- | --- | --- |
+| E1 | Plan template 구조 | 여덟 영역의 빈 구조와 짧은 목적 안내를 만듭니다. | `docs/templates/implementation-plan.md` 골격 |
+| E2 | 파일 후보와 순서 | 읽을 파일·바꿀 파일·작은 Steps의 작성 안내를 추가합니다. | 파일과 단계의 경계 |
+| E3 | 리스크와 제외 범위 | Tests, Risks, Out of Scope의 작성 안내를 추가하고 diff를 확인합니다. | 검증·위험·제외 경계 |
+| E4 | 승인 전 구현 금지 | Stop Conditions를 추가하고 Review mode 검토·사람 승인·최소 수정을 수행합니다. | 완성된 template과 검증 결과 |
+
+이번 lab의 흐름은 다음과 같습니다.
+
+```text
+E1 빈 구조
+→ E2 파일·순서 안내
+→ E3 검증·위험·제외 범위 안내
+→ E4 중단·승인 기준과 review
+→ Lab 09 종료
+```
+
+각 행은 하나의 실습에만 대응합니다. 이번 lab에서는 Plan mode로 실제 구현 계획을 만들지 않습니다. 실제 Issue를 Plan mode에서 계획하고 사람 승인을 받는 흐름은 Lab 12에서 다룹니다.
+
+## 3. 실습
+
+### E1. Plan template의 빈 구조 만들기
+
+#### 설계 질문
+
+- Goal은 구현 방법이 아니라 무엇이 충족되면 작업이 성공으로 끝나는지를 묻나요?
+- 여덟 영역이 앞으로 필요한 판단을 빠짐없이 담을 수 있나요?
+- 특정 Issue의 파일·정책 답이 template에 미리 들어가지는 않나요?
+
+#### Codex에서 실행
+
+`docs/templates/workflow-skeleton.md`를 `@` mention으로 연결하고, 빈 구조만 만들게 합니다.
+
+```text
+@docs/templates/workflow-skeleton.md를 기준으로
+@docs/templates/implementation-plan.md에 재사용 가능한 implementation plan의 빈 구조를 만들어줘.
+Goal, Files to Change, Files to Read First, Steps, Tests to Add or Update,
+Risks, Out of Scope, Stop Conditions의 heading과 각 영역의 짧은 목적 안내만 둬라.
+특정 Issue의 답과 앱 코드는 수정하지 마라.
+```
+
+#### 사람 확인
+
+- [ ] 여덟 heading이 모두 있습니다.
+- [ ] 각 heading에 답이 아니라 짧은 목적 안내만 있습니다.
+- [ ] Goal이 성공 결과와 완료 기준의 연결을 요구합니다.
+- [ ] 특정 Issue의 상태, 응답, 파일 목록이나 정책 답이 들어가지 않았습니다.
