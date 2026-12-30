@@ -34,15 +34,28 @@ Repeat this block for each ordered step:
 
 ## Tests to Add or Update
 
-Identify tests that will demonstrate the requested behavior and the result each test must verify.
+For each Steps item, add a test block linked to its observable end state:
+
+- Step and end state:
+- Verification target:
+- Test or command to run:
+- Expected evidence:
 
 ## Risks
 
-Record evidence-based risks, their possible effects, and any relevant mitigations.
+For each identified risk, fill in:
+
+- Risk and supporting evidence:
+- Possible impact:
+- How the risk will be detected:
 
 ## Out of Scope
 
-State work explicitly excluded from this plan.
+List work excluded from this plan, by category where applicable:
+
+- Files or artifacts:
+- Behaviors:
+- Policies or decisions:
 
 ## Stop Conditions
 

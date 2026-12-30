@@ -105,3 +105,39 @@ Files to Read First는 먼저 읽을 파일과 이유를, Files to Change는 승
 - [ ] `Files to Change`는 승인된 변경 후보와 책임을 요구합니다.
 - [ ] Steps가 입력 근거, 허용된 변경, 종료 상태와 확인 방법을 요구합니다.
 - [ ] 아직 계획에 없는 파일을 바꾸라고 요구하지 않습니다.
+
+### E3. 검증, 리스크와 제외 범위 연결하기
+
+#### 설계 질문
+
+- Tests가 테스트 파일 이름이 아니라 각 Step의 종료 상태를 확인할 증거를 요구하나요?
+- Risks는 영향과 감지 방법을 함께 요구하나요?
+- Out of Scope는 이번 계획의 변경 경계를 실제로 제한하나요?
+
+#### Codex에서 실행
+
+```text
+@docs/templates/implementation-plan.md의 Tests to Add or Update, Risks,
+Out of Scope 영역의 작성 안내를 구체화해줘.
+Tests는 각 Steps 항목의 종료 상태와 직접 연결된 검증 대상, 실행 방법, 기대 증거를
+요구하게 해라. Risks는 위험·영향·감지 방법을, Out of Scope는 제외할 파일·동작·정책을
+요구하게 해라. 다른 영역과 앱 코드는 수정하지 마라.
+```
+
+#### Codex에서 확인
+
+변경사항 diff에서 template만 바뀌었는지 확인합니다.
+
+| 확인 대상 | 통과 기준 |
+| --- | --- |
+| Tests | 각 Steps 항목의 종료 상태와 직접 연결된 검증을 요구함 |
+| Risks | 위험, 영향과 감지 방법을 요구함 |
+| Out of Scope | 제외할 파일, 동작 또는 정책을 요구함 |
+| 변경 범위 | template 외의 `src/`, `tests/` 변경이 없음 |
+
+필요하면 terminal에서 확인합니다.
+
+```bash
+git diff -- docs/templates/implementation-plan.md
+git diff -- src tests
+```
