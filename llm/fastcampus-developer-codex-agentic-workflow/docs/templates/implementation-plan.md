@@ -6,15 +6,31 @@ State the approved outcome and how completion will be recognized.
 
 ## Files to Change
 
-List only files that the approved work requires changing and the intended change for each.
+For each approved candidate file, fill in:
+
+- File:
+- Approved scope or evidence:
+- Change responsibility:
+- Boundary (what this file will not change):
 
 ## Files to Read First
 
-List the policies, code, tests, and other references to inspect before editing, with their roles.
+List files in the order they must be read before editing. For each file, fill in:
+
+- File:
+- Why read it first:
+- Policy, behavior, or evidence it establishes:
 
 ## Steps
 
-Describe the ordered implementation actions and the result each action should produce.
+Repeat this block for each ordered step:
+
+### Step [number]: [short action]
+
+- Input evidence:
+- Allowed change:
+- Observable end state:
+- How to check:
 
 ## Tests to Add or Update
 
