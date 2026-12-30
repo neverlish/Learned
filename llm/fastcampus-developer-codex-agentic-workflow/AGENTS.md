@@ -6,6 +6,12 @@
 
 - Read `labs/CONVENTIONS.md` before choosing where to put repository artifacts; keep lab materials under `labs/` unchanged during lab work.
 - Inspect task-relevant notes, source files, and tests. Separate code-confirmed behavior from assumptions and policy, and leave unresolved policy decisions to the user.
+- Route policy-sensitive changes to the applicable policy before editing:
+  - Order status meaning, transitions, cancellation, refund, and payment-attempt history: `docs/payment-policy.md` (with `docs/order-policy.md` for the order-policy boundary).
+  - Payment success/failure behavior or payment-attempt handling: `docs/payment-policy.md`; include `docs/inventory-policy.md` when availability or stock effects are involved.
+  - Stock availability, deduction, restoration, shortage, or concurrent stock handling: `docs/inventory-policy.md`, coordinated with `docs/payment-policy.md` for the related payment/order event.
+  - Admin order-list fields and display conditions: the administrator section of `docs/order-policy.md`. For an admin action that changes order state, payment, or stock, also follow the policy for each affected domain; do not infer that an action is allowed merely because it exists in code.
+- Before editing, stop and ask the user when the relevant policy is missing, marked pending, ambiguous for the requested change, or conflicts with another applicable policy. For changes spanning policies, stop if their event, state, or stock effects do not agree. State which policy decision or conflict blocks the edit and what decision is needed; do not implement the unresolved behavior based on current code or an assumption.
 
 ## Commands
 
