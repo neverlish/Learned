@@ -79,3 +79,39 @@ Desktop App에서 `@labs/lecture08/inputs/bad-issue-sample.md`를 연결합니�
 - [ ] 누락 정보가 현재·기대·범위·완료·사람 결정 관점으로 구분됩니다.
 - [ ] 기존 정책으로 답할 내용과 새로 물을 내용이 구분됩니다.
 - [ ] `.github/`, `notes/issue-draft-l08.md`, 앱 코드에 변화가 없습니다.
+
+### E2. 작업 가능한 Issue template 만들기
+
+E1의 누락 목록을 한 요청의 답으로 채우는 대신, 다음 Issue에서도 같은 종류의 정보를 요구하는 빈 구조로 바꿉니다. template에는 특정 주문 요청의 결과가 아니라 작성자가 답해야 할 질문과 경계만 남습니다.
+
+#### 실행
+
+Codex에게 E1 진단 결과와 `labs/CONVENTIONS.md`를 사용해 `.github/ISSUE_TEMPLATE/workflow-task.md`를 바로 만들게 합니다. 특정 요청의 답은 넣지 않고, 아홉 필드는 각각 작성 안내만 가진 빈 구조로 둡니다.
+
+```text
+목표: .github/ISSUE_TEMPLATE/workflow-task.md에 작업 가능한 Issue의 아홉 필드 빈 구조를 만든다.
+문맥: E1 진단 결과와 @labs/CONVENTIONS.md를 사용한다.
+제약: 특정 요청의 내용을 채우지 않고, 제외 범위와 사람 결정 필요를 독립 필드로 둔다.
+완료 조건: 요약·맥락·현재 동작·기대 동작·범위·제외 범위·완료 기준·사람 결정 필요·참고 자료 아홉 필드가 빈 구조로 있다.
+```
+
+생성된 파일의 YAML front matter에는 template 선택 화면에 필요한 `name`과 `about`이 있어야 합니다. 본문은 아홉 H2와 작성 안내만 두고, 특정 주문 상태, 응답, 파일 경로나 정책 답을 포함하지 않습니다.
+
+##### 사람 확인 — 생성 결과
+
+- 원 요청과 배경을 Context에 중복해서 쓰게 하지 않는가?
+- Current Behavior는 관찰 사실, Expected Behavior는 승인된 목표를 요구하는가?
+- Acceptance Criteria가 기대 동작을 반복하지 않고 완료 증거를 요구하는가?
+- Scope와 Out of Scope가 실제 변경 경계를 양쪽에서 제한하는가?
+- Human Decision Needed가 Codex의 임의 선택을 막는가?
+- References가 정책·코드·관련 기록의 위치를 요구하는가?
+
+CLI에서 front matter 경계, 아홉 heading의 존재·순서와 `git diff -- .github/ISSUE_TEMPLATE/workflow-task.md`를 확인합니다. Acceptance Criteria의 상세 안내는 E3에서 검토하므로 다른 필드까지 다시 작성하지 않습니다.
+
+#### 검증
+
+- [ ] 파일이 `.github/ISSUE_TEMPLATE/workflow-task.md`에 있습니다.
+- [ ] front matter에 `name`과 `about`이 있습니다.
+- [ ] 아홉 H2가 정해진 순서로 있습니다.
+- [ ] 각 필드의 작성 질문이 이웃 필드와 다른 책임을 가집니다.
+- [ ] 특정 주문 요청의 내용이나 완성된 정책 답이 없습니다.
