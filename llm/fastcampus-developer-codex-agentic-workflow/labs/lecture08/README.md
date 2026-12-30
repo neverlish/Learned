@@ -144,3 +144,60 @@ CLI에서 다른 heading과 front matter가 보존됐는지 diff를 확인합니
 - [ ] 한 체크박스에 서로 다른 결정이 묶이지 않습니다.
 - [ ] 정책 미결 사항을 완료 기준으로 임의 확정하지 않습니다.
 - [ ] 다른 여덟 필드와 front matter가 보존됐습니다.
+
+### E4. 제공 입력을 실제 Issue draft로 변환하기
+
+마지막 단계에서만 나쁜 Issue를 template에 채웁니다. 입력·코드·정책으로 확인할 수 없는 값은 Codex가 자연스러운 문장으로 메우지 않고, 사람이 답할 질문이나 미정 상태로 남깁니다.
+
+#### 실행
+
+Codex에게 제공 입력, 완성된 template, 세 정책 문서, E1 진단 결과와 현재 코드 사실을 사용해 `notes/issue-draft-l08.md`를 바로 작성하게 합니다. 확인할 수 없는 값은 추측하지 않고 미정으로 표시합니다.
+
+```text
+목표: bad-issue-sample.md를 아홉 필드 template에 맞춰 notes/issue-draft-l08.md 초안으로 변환한다.
+문맥: @labs/lecture08/inputs/bad-issue-sample.md, @.github/ISSUE_TEMPLATE/workflow-task.md, @docs/order-policy.md, @docs/payment-policy.md, @docs/inventory-policy.md, E1 진단 결과와 현재 코드 사실을 사용한다.
+제약: 확인된 현재 동작, 승인된 목표 정책과 아직 결정할 내용을 구분하고, 미결 사항은 미정으로 표시하며 앱 코드를 수정하지 않는다.
+완료 조건: 아홉 필드가 채워지거나 미정으로 표시되고, 승인된 범위의 각 결과가 독립적으로 판정 가능한 체크박스에 연결되며, 사람 결정 필요 항목과 참고 근거가 별도로 보인다.
+```
+
+##### 사람 확인 — Issue로 작업을 시작해도 되는가
+
+- Current Behavior와 Expected Behavior가 서로 다른 근거를 사용했는가?
+- Scope에 포함된 변화와 Out of Scope로 미룬 변화가 겹치지 않는가?
+- Human Decision Needed의 질문이 선택 결과를 미리 포함하지 않는가?
+- 승인된 범위의 각 결과가 독립적으로 판정 가능한 Acceptance Criteria에 연결되는가?
+- References가 관련 정책과 조사 근거를 연결하는가?
+
+CLI에서 `notes/issue-draft-l08.md`를 template의 아홉 필드와 대조합니다. `node labs/tools/check.mjs 08`과 문서 diff를 확인한 뒤 Lab 08 변경을 커밋합니다.
+
+##### Browser에서 실제 표시 확인
+
+커밋을 개인 fork의 default branch에 반영한 뒤 Browser에서 **Issues → New issue**를 엽니다. template chooser에 이름과 설명이 나타나는지, template을 선택했을 때 아홉 heading과 작성 안내가 들어오는지 확인합니다. 실제 Issue는 제출하지 않습니다. 다른 branch에만 있는 template은 chooser에 나타나지 않으므로 파일 내용을 고치기 전에 branch와 Issues 활성화 상태를 먼저 확인합니다.
+
+#### 검증
+
+- [ ] 실제 draft의 아홉 필드가 채워졌거나 미정으로 표시됩니다.
+- [ ] 승인된 범위의 각 결과가 독립적으로 판정 가능한 Acceptance Criteria에 연결됩니다.
+- [ ] 사람 결정과 References가 별도 필드에 있습니다.
+- [ ] `node labs/tools/check.mjs 08`이 통과했습니다.
+- [ ] Browser에서 template 이름·설명·본문을 확인했고 Issue는 제출하지 않았습니다.
+- [ ] `src/`와 `tests/` diff가 없습니다.
+
+## 4. Self-check
+
+```bash
+node labs/tools/check.mjs 08
+```
+
+이 명령은 Markdown template의 front matter와 아홉 heading, 실제 draft의 아홉 heading, `src/`·`tests/` 무변경을 확인합니다. 내용의 사실성, 정책과의 정합성, 완료 기준의 판정 가능성은 각 Human Gate에서 별도로 확인합니다.
+
+## 5. 자주 하는 실수
+
+- 진단 단계에서 누락된 정책과 범위를 Codex가 자연스러운 값으로 채웁니다.
+- template에 이번 주문 요청의 상태·응답·파일 경로를 미리 넣습니다.
+- Acceptance Criteria에 여러 결과를 묶거나 구현 방법을 고정합니다.
+- default branch에 반영하기 전에 GitHub chooser에서 template을 찾습니다.
+
+## 6. 다음 lab으로 넘기는 것
+
+Issue template은 이후 요청의 입력 형식을 고정합니다. `notes/issue-draft-l08.md`는 Lab 09에서 재사용 가능한 implementation plan 구조를 설계할 때 작업 가능한 요청의 기준으로 사용합니다.
