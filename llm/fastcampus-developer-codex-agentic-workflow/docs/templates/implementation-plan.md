@@ -34,12 +34,13 @@ Repeat this block for each ordered step:
 
 ## Tests to Add or Update
 
-For each Steps item, add a test block linked to its observable end state:
+For each Steps item, add a test block linked to its observable end state. If a step needs no test, record that and why:
 
 - Step and end state:
 - Verification target:
 - Test or command to run:
 - Expected evidence:
+- Not applicable (if no test) and reason:
 
 ## Risks
 
@@ -59,4 +60,16 @@ List work excluded from this plan, by category where applicable:
 
 ## Stop Conditions
 
-List unresolved decisions, conflicts, or failures that require work to pause, and what must be clarified.
+### Approval Gate
+
+- Before this implementation plan is approved, do not modify files under `src/` or `tests/`.
+- Approval status (pending/approved/rejected), approver, and approval basis or record:
+
+### Stop Criteria
+
+Fill in each condition with its observable trigger and next action:
+
+- Success: [evidence that the Goal and every Step end state and applicable test criterion are satisfied]
+- Iteration limit: [numeric maximum attempts or cycles] / [action when reached]
+- Stagnation: [observable signal and threshold for no progress] / [action when reached]
+- Human judgment: [decision or conflict requiring a person] / [who must decide and what is needed]

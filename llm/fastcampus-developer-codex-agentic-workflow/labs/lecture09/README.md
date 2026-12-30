@@ -141,3 +141,101 @@ Tests는 각 Steps 항목의 종료 상태와 직접 연결된 검증 대상, �
 git diff -- docs/templates/implementation-plan.md
 git diff -- src tests
 ```
+
+### E4. Stop Conditions와 사람 승인으로 완성하기
+
+Stop Conditions는 마지막 체크리스트가 아니라 구현 중 더 진행하면 안 되는 조건입니다. 이 단계에서만 Review mode를 사용해 template의 품질을 검토합니다.
+
+#### 설계 질문
+
+- 모든 검증이 통과하고 남은 문제가 없을 때 성공으로 끝나는 기준이 있나요?
+- 정해진 반복 한도에 도달하면 멈추나요?
+- 직전 검증과 비교해 남은 문제가 줄지 않는 정체를 판정할 수 있나요?
+- 정책 미결, 범위 확장이나 근거 부족을 사람 판단으로 넘기나요?
+- 계획이 승인되기 전 `src/`와 `tests/`를 수정하지 않나요?
+
+#### 실행 1 — Stop Conditions 추가
+
+```text
+@docs/templates/implementation-plan.md의 Stop Conditions 영역을 구체화해줘.
+성공, 반복 한도, 정체, 사람 판단의 네 조건과 계획 승인 전 src와 tests를
+수정하지 않는 승인 Gate를 요구하게 해라. 다른 영역과 앱 코드는 수정하지 마라.
+```
+
+#### 실행 2 — Review mode
+
+**Review mode**를 선택하고 검토 범위를 template 하나로 제한합니다.
+
+```text
+@docs/templates/implementation-plan.md만 검토해줘.
+판정 불가능한 안내, Steps와 Tests의 단절, 승인·중단 조건 누락을 우선 보고해라.
+파일은 수정하지 마라.
+```
+
+#### Human Gate — 지적 분류와 template 승인
+
+각 지적을 `승인`, `보류`, `기각`으로 분류합니다.
+
+1. 실제 계획을 작성할 때 잘못된 구현을 막는 문제인가?
+2. 기존 여덟 영역의 책임 안에서 고칠 수 있는가?
+3. 특정 Issue의 답을 넣지 않고도 고칠 수 있는가?
+
+사람이 승인하지 않은 지적은 반영하지 않습니다. 사람에게 넘기는 것은 실패가 아니라 정책 결정, 범위 승인 또는 새로운 근거가 필요하다는 계획된 종료입니다.
+
+#### 실행 3 — Default mode에서 최소 수정과 검증
+
+```text
+승인한 지적만 @docs/templates/implementation-plan.md에 최소한으로 반영해줘.
+```
+
+```bash
+node labs/tools/check.mjs 09
+git diff -- docs/templates/implementation-plan.md
+git diff -- src tests
+```
+
+최종 보고에서는 구조 검사 통과 여부, 승인한 지적의 반영 여부, 앱 코드 변경 여부와 남은 사람 판단 항목을 구분합니다.
+
+## 4. Self-check
+
+```bash
+node labs/tools/check.mjs 09
+git diff -- docs/templates/implementation-plan.md
+git diff -- src tests
+```
+
+- [ ] 여덟 필수 영역이 있습니다.
+- [ ] Goal이 성공 조건과 완료 기준의 연결을 요구합니다.
+- [ ] Files to Read First와 Files to Change가 서로 다른 책임을 요구합니다.
+- [ ] Steps가 입력, 허용된 변경, 종료 상태와 확인 방법을 요구합니다.
+- [ ] Tests가 각 Steps 항목의 종료 상태와 직접 연결된 증거를 요구합니다.
+- [ ] Risks와 Out of Scope가 영향과 범위를 구분합니다.
+- [ ] Stop Conditions가 성공·한도·정체·사람 판단을 요구합니다.
+- [ ] 계획 승인 전 앱 코드 수정 금지가 명시돼 있습니다.
+- [ ] Review mode에서는 파일을 수정하지 않았습니다.
+- [ ] 승인한 review 지적만 최소한으로 반영했습니다.
+- [ ] 특정 Issue의 구현 답이 template에 들어가지 않았습니다.
+- [ ] `src/`와 `tests/`가 변경되지 않았습니다.
+
+## 5. 자주 하는 실수
+
+- E1에서 여덟 heading 대신 특정 Issue의 답을 채웁니다.
+- `Files to Read First`와 `Files to Change`에 같은 목록을 복사합니다.
+- Steps를 `코드 수정`, `테스트`처럼 증거를 붙일 수 없는 큰 작업으로 둡니다.
+- Tests에 파일 이름만 적고 어떤 Step의 무엇을 확인하는지 적지 않습니다.
+- Risks와 Out of Scope를 같은 걱정 목록으로 만듭니다.
+- Stop Conditions에 실패 조건만 적고 성공·한도·정체 조건을 빠뜨립니다.
+- diff를 확인하지 않고 Codex의 완료 보고만 믿습니다.
+- Review mode에서 문제 보고와 파일 수정을 동시에 요청합니다.
+- 사람이 승인하지 않은 review 지적까지 모두 반영합니다.
+- template을 완성한 것을 실제 Issue의 구현 승인으로 오해하고 앱 코드를 수정합니다.
+
+## 6. 다음 lab으로 넘기는 것
+
+`docs/templates/implementation-plan.md`는 Lab 12에서 실제 Issue를 위한 계획을 작성할 때 처음 사용합니다. 그때 작성한 계획도 사람이 승인하기 전에는 구현으로 넘어가지 않습니다.
+
+Lab 10에서는 구현 이후 반복 작업의 입력과 출력 형식을 재사용 가능한 prompt로 고정하고, Lab 11에서는 새 세션이 정책과 계획 template을 찾는 읽기 순서를 연결합니다.
+
+## 7. 참고
+
+- [Build iterative repair loops with Codex](https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex)
