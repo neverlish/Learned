@@ -1,0 +1,81 @@
+# Lab 08 — 모호한 요청을 작업 가능한 Issue로 바꾸기
+
+## 0. 이 랩이 끝나면
+
+- 짧고 모호한 요청에서 확인된 사실, 빠진 정보와 사람 결정을 구분합니다.
+- 아홉 개 본문 필드를 가진 Markdown Issue template을 만듭니다.
+- 완료 여부를 참 또는 거짓으로 판정할 수 있는 Acceptance Criteria 작성 기준을 만듭니다.
+- 제공 입력을 template 구조의 `notes/issue-draft-l08.md`로 변환합니다.
+- GitHub의 새 Issue 화면에서 template이 실제로 노출되는지 확인합니다.
+- 예상 소요 시간은 45분입니다.
+
+## 1. 시작 전 상태 확인
+
+- Lab 07의 세 정책 문서와 root `AGENTS.md` 연결이 완료돼야 합니다.
+- `notes/order-status-plan.md`를 읽을 수 있어야 합니다.
+- `.github/`는 아직 없어야 합니다. 이 lab에서 처음 만듭니다.
+- 입력은 `labs/lecture08/inputs/bad-issue-sample.md`입니다.
+- 이번 lab에서도 `src/`와 `tests/`를 수정하지 않습니다.
+
+### 이번 lab의 진행 원칙
+
+| 역할 | 선택 |
+| --- | --- |
+| 누락·경계·정책 충돌 판단 | Desktop App의 기본 모델로 시작하고, 판단이 복잡하면 reasoning effort를 높입니다. |
+| template과 실제 draft 작성 | 사람이 범위를 승인한 뒤 Codex에게 작성을 맡깁니다. |
+| 형식·경로·diff 점검 | CLI에서 빠르고 비용 효율적인 설정을 사용합니다. |
+| GitHub에서 실제 표시 확인 | default branch 반영 후 Browser를 사용합니다. |
+
+Issue template은 답을 대신 쓰는 문서가 아니라 필요한 입력을 빠뜨리지 않게 하는 플랫폼 설정입니다. Markdown template은 default branch의 `.github/ISSUE_TEMPLATE`에 있어야 새 Issue 선택 화면에 나타나며, `name`과 `about` front matter가 필요합니다. 자세한 동작은 [GitHub 공식 문서](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates)를 기준으로 합니다.
+
+## 2. 실습 목표와 산출물
+
+| 단계 | 핵심 작업 | 결과 |
+| --- | --- | --- |
+| E1 | 나쁜 Issue가 작업 시작에 부족한 이유를 진단합니다. | 대화의 누락·결정 필요 목록 |
+| E2 | 메타데이터와 아홉 본문 필드가 있는 빈 template을 만듭니다. | `.github/ISSUE_TEMPLATE/workflow-task.md` |
+| E3 | Acceptance Criteria 안내가 판정 가능한지 검토합니다. | 같은 template의 완료 기준 작성 규칙 |
+| E4 | 제공 입력을 실제 Issue draft로 변환하고 표시를 확인합니다. | `notes/issue-draft-l08.md`와 완료 커밋 |
+
+## 3. 실습
+
+### E1. 나쁜 Issue를 수정 전에 진단하기
+
+입력의 문장은 문제를 알리지만 현재 동작, 기대 동작, 정책 선택과 완료 증거를 구분하지 않습니다. Codex가 빈칸을 추측해 곧바로 좋은 Issue처럼 다시 쓰면 요청자가 하지 않은 결정을 구현 범위에 넣게 됩니다. 첫 단계에서는 파일을 만들지 않고 무엇이 확인됐고 무엇을 물어야 하는지만 찾습니다.
+
+#### 설계 질문
+
+- 입력에서 그대로 인용할 수 있는 요청과 확인이 필요한 주장은 무엇인가요?
+- 현재 동작과 기대 동작 중 어느 쪽이 비어 있나요?
+- 범위를 정하지 않으면 함께 고쳐질 수 있는 동작은 무엇인가요?
+- 기존 정책 문서로 답할 수 있는 것과 사람이 선택할 것은 무엇인가요?
+
+#### 실행
+
+Desktop App에서 `@labs/lecture08/inputs/bad-issue-sample.md`를 연결합니다. Codex에게 Lab 07 정책과 현재 코드를 읽고 각 문장을 `확인된 요청`, `코드로 확인할 사실`, `사람 결정`, `근거 없는 추정`으로 분류하게 합니다. 아직 `.github/`나 draft를 만들지 않습니다.
+
+```text
+목표: 제공된 Issue가 작업 시작에 부족한 이유를 진단한다.
+문맥: @labs/lecture08/inputs/bad-issue-sample.md 와 세 정책 문서, 현재 코드를 사용한다.
+제약: 빈 정보를 추측해 채우거나 template·코드 파일을 만들지 않는다.
+완료 조건: 문장별 분류와 누락 정보, 정책 근거, 사람이 답할 질문이 구분돼 있다.
+```
+
+##### 사람 확인 — 실제 누락과 정책 질문
+
+진단 결과를 바로 다음 프롬프트의 답으로 사용하지 않습니다. 다음을 확인해 잘못된 진단만 고칩니다.
+
+- 입력에 없는 내용을 현재 요청이라고 표현하지 않았는가?
+- 코드로 확인할 사실을 사람의 취향 질문으로 바꾸지 않았는가?
+- Lab 07에서 확정한 정책을 다시 미결 질문으로 만들지 않았는가?
+- “재고 문제”처럼 범위가 넓은 표현을 구체적인 선택 하나로 임의 축소하지 않았는가?
+- 구현 방법과 완료 조건을 같은 누락으로 취급하지 않았는가?
+
+승인한 진단은 E2의 빈 template 생성과 E4의 실제 draft 변환에 재사용합니다. 별도 notes 파일로 복제하지 않습니다.
+
+#### 검증
+
+- [ ] 입력 문장이 네 종류로 분류됐습니다.
+- [ ] 누락 정보가 현재·기대·범위·완료·사람 결정 관점으로 구분됩니다.
+- [ ] 기존 정책으로 답할 내용과 새로 물을 내용이 구분됩니다.
+- [ ] `.github/`, `notes/issue-draft-l08.md`, 앱 코드에 변화가 없습니다.
