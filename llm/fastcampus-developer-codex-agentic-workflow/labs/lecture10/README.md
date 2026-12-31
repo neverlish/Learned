@@ -125,3 +125,75 @@ Self-review는 diff를 다시 읽어 주는 요약이 아닙니다. Issue와 pla
 - [ ] 발견 사항은 계획과 실제 결과의 어긋남이고, 요약은 diff 설명이라는 경계가 있는가?
 - [ ] 발견 사항이 없을 때 `없음`을 명시하게 하는가?
 - [ ] review가 파일 수정으로 넘어가지 않고 검증 근거와 남은 판단을 돌려주는가?
+
+### E4. root AGENTS.md에 사용 시점 연결하기
+
+세 prompt를 찾을 수 있도록 root `AGENTS.md`에 경로와 사용 시점만 연결합니다. 이것은 자동 호출 규칙이 아니라 사람이 반복 작업의 종류를 보고 적절한 prompt를 고르는 안내입니다.
+
+#### 설계 질문
+
+- 테스트 보강, PR 설명, self-review는 각각 어느 시점에 선택해야 합니까?
+- 어느 prompt를 사용할지 사람이 판단해야 하는 경계는 무엇입니까?
+- 기존 지침을 보존하면서 prompt 전문의 중복을 어떻게 피합니까?
+
+#### Codex에서 실행
+
+```text
+목표: root AGENTS.md에 세 prompt의 경로와 각각 언제 사용하는지만 연결한다.
+문맥: @docs/prompts/test-generation.md @docs/prompts/pr-description.md @docs/prompts/self-review.md와 현재 @AGENTS.md를 사용한다.
+제약: prompt 전문을 복제하거나 자동 호출 규칙을 만들지 않고, 기존 섹션과 앱 코드를 보존한다.
+완료 조건: 각 경로·사용 시점과 어떤 상황에서 사람이 prompt 선택을 판단해야 하는지 설명하는 한 줄이 있으며 src와 tests는 수정되지 않는다.
+```
+
+#### 사람 확인
+
+- [ ] 세 prompt의 정확한 경로가 모두 연결되었는가?
+- [ ] 테스트 보강, PR 설명, self-review의 사용 시점이 서로 구분되는가?
+- [ ] 자동 호출이 아니라 사람이 상황에 맞게 고른다는 점이 명시되었는가?
+- [ ] 사람이 판단해야 할 상황이 한 줄로 적혀 있는가?
+- [ ] prompt 전문이나 기존 지침을 중복·훼손하지 않았는가?
+
+확인이 끝나면 이번 Lab의 두 경로만 커밋합니다.
+
+```bash
+git add AGENTS.md docs/prompts
+git commit -m "docs: add reusable workflow prompts"
+```
+
+#### 커밋 확인
+
+- [ ] 확인을 마친 Lab 10 문서만 하나의 커밋으로 남겼는가?
+
+## 4. Self-check
+
+```bash
+node labs/tools/check.mjs 10
+git diff -- docs/prompts AGENTS.md
+git diff -- src tests
+```
+
+- [ ] 검사기가 세 prompt 파일과 공통 heading의 존재·순서를 확인하는가?
+- [ ] 문서 diff에는 빈 재사용 골격과 AGENTS 연결만 보이는가?
+- [ ] `src/`와 `tests/` diff가 비어 있는가?
+- [ ] 네 실습과 Self-check를 합쳐 40분 안에 수행할 수 있는가?
+
+## 5. 자주 하는 실수
+
+- 특정 요청을 완성한 요청문을 저장해 다른 작업에는 쓰기 어려운 prompt를 만듭니다.
+- 실행하지 않은 검증도 통과했다고 쓰게 두어 PR 설명의 신뢰를 잃습니다.
+- `AGENTS.md`에 prompt 전문을 복제해 두 문서가 서로 다르게 낡도록 만듭니다.
+- 빠진 동작보다 테스트 개수를 늘리는 일을 목표로 삼습니다.
+- self-review가 계획과 어긋난 발견 없이 diff 내용만 다시 요약합니다.
+
+## 6. 다음 lab으로 넘기는 것
+
+- `docs/prompts/test-generation.md`
+- `docs/prompts/pr-description.md`
+- `docs/prompts/self-review.md`
+- 세 prompt의 경로와 수동 사용 시점이 연결된 root `AGENTS.md`
+
+Lab 11에서는 지금까지 만든 정책, Issue, plan, prompt와 저장 위치를 기준 문서 풀세트로 함께 점검합니다.
+
+## 7. 참고
+
+- [Iterative repair loops with Codex](https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex)

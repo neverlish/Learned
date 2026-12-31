@@ -13,6 +13,13 @@
   - Admin order-list fields and display conditions: the administrator section of `docs/order-policy.md`. For an admin action that changes order state, payment, or stock, also follow the policy for each affected domain; do not infer that an action is allowed merely because it exists in code.
 - Before editing, stop and ask the user when the relevant policy is missing, marked pending, ambiguous for the requested change, or conflicts with another applicable policy. For changes spanning policies, stop if their event, state, or stock effects do not agree. State which policy decision or conflict blocks the edit and what decision is needed; do not implement the unresolved behavior based on current code or an assumption.
 
+## Reusable Prompts
+
+- [`docs/prompts/test-generation.md`](docs/prompts/test-generation.md) — use when reviewing existing coverage and identifying meaningful missing test cases.
+- [`docs/prompts/pr-description.md`](docs/prompts/pr-description.md) — use when writing a PR description from a diff and recorded verification results.
+- [`docs/prompts/self-review.md`](docs/prompts/self-review.md) — use when checking an Issue draft, implementation plan, diff, and test results against each other.
+- Choose the prompt that matches the current task; when a task spans these purposes or the right review goal is unclear, a person should decide which prompt to use.
+
 ## Commands
 
 Package scripts (`package.json`):
