@@ -4,14 +4,21 @@
 
 ## Before Editing
 
-- Read `labs/CONVENTIONS.md` before choosing where to put repository artifacts; keep lab materials under `labs/` unchanged during lab work.
-- Inspect task-relevant notes, source files, and tests. Separate code-confirmed behavior from assumptions and policy, and leave unresolved policy decisions to the user.
-- Route policy-sensitive changes to the applicable policy before editing:
-  - Order status meaning, transitions, cancellation, refund, and payment-attempt history: `docs/payment-policy.md` (with `docs/order-policy.md` for the order-policy boundary).
-  - Payment success/failure behavior or payment-attempt handling: `docs/payment-policy.md`; include `docs/inventory-policy.md` when availability or stock effects are involved.
-  - Stock availability, deduction, restoration, shortage, or concurrent stock handling: `docs/inventory-policy.md`, coordinated with `docs/payment-policy.md` for the related payment/order event.
-  - Admin order-list fields and display conditions: the administrator section of `docs/order-policy.md`. For an admin action that changes order state, payment, or stock, also follow the policy for each affected domain; do not infer that an action is allowed merely because it exists in code.
-- Before editing, stop and ask the user when the relevant policy is missing, marked pending, ambiguous for the requested change, or conflicts with another applicable policy. For changes spanning policies, stop if their event, state, or stock effects do not agree. State which policy decision or conflict blocks the edit and what decision is needed; do not implement the unresolved behavior based on current code or an assumption.
+### Read order
+
+1. Read [`labs/CONVENTIONS.md`](labs/CONVENTIONS.md) before choosing where repository artifacts belong. Keep lab materials under `labs/` unchanged during lab work.
+2. Read task-relevant notes to identify the request, prior decisions, and scope. Treat notes as work records, not as a substitute for policy.
+3. Read the applicable policy documents below, then inspect relevant source files and tests. Separate code-confirmed behavior from assumptions and policy.
+4. For an approved implementation task, use [`docs/templates/implementation-plan.md`](docs/templates/implementation-plan.md) to record scope, read-first inputs, steps, tests, risks, exclusions, and stop conditions before changing application behavior.
+
+### Policy routing
+
+- **Order status meaning, transitions, cancellation, refund, or payment-attempt history:** read [`docs/payment-policy.md`](docs/payment-policy.md), with [`docs/order-policy.md`](docs/order-policy.md) for the order-policy boundary.
+- **Payment success/failure behavior or payment-attempt handling:** read [`docs/payment-policy.md`](docs/payment-policy.md). Also read [`docs/inventory-policy.md`](docs/inventory-policy.md) when availability or stock effects are involved.
+- **Stock availability, deduction, restoration, shortage, or concurrent stock handling:** read [`docs/inventory-policy.md`](docs/inventory-policy.md) and coordinate with [`docs/payment-policy.md`](docs/payment-policy.md) for the related payment/order event.
+- **Admin order-list fields and display conditions:** read the administrator section of [`docs/order-policy.md`](docs/order-policy.md). For an admin action that changes order state, payment, or stock, also follow the policy for every affected domain. Do not infer that an action is allowed merely because it exists in code.
+
+Before editing, stop and ask the user when a relevant policy is missing, marked pending, ambiguous for the requested change, or conflicts with another applicable policy. For changes spanning policies, stop if their event, state, or stock effects do not agree. Identify the blocking decision or conflict and the decision needed; do not implement unresolved behavior based on current code or an assumption.
 
 ## Reusable Prompts
 
@@ -34,6 +41,16 @@ Lab checks documented in `INTRO.md`:
 
 - `node labs/tools/check.mjs env` — check the lab environment.
 - `node labs/tools/check.mjs NN` — run the cumulative self-check through lab `NN`.
+
+## Verification Order
+
+For an application or test change, first check that each approved plan step has its expected observable result and test evidence. Then run the relevant checks in this order, recording each exact command and result:
+
+1. `npm run typecheck` — type consistency.
+2. `npm test` — behavior covered by the tests.
+3. `npm run lint` — lint for `src/` and `tests/`.
+
+Run only checks relevant to the approved scope and available authorization. Keep failures visible; report skipped checks as not run. Lab checks validate lab material and are separate from application behavior checks. Do not describe a check as passed unless it was run and its result supports that claim.
 
 ## Rules
 
