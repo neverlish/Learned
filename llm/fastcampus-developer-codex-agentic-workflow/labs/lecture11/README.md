@@ -292,3 +292,85 @@ git diff -- src tests
 - [ ] 사람 승인 전에 멈췄고 다음 Lab 입력이나 미결 정책의 답을 사용하지 않았는가?
 - [ ] 현재 Git 상태를 확인했고 `notes/session-handoff.md`, `src/`, `tests/`에는 변경이 없는가?
 - [ ] 실패한 경우에만 원래 Task에서 최소 수정한 뒤 같은 조건으로 다시 검증했는가?
+
+### E4. Session handoff 완성
+
+handoff는 지나간 작업을 길게 요약하는 문서가 아니라, 다음 세션이 바로 시작할 첫 행동을 정하는 문서입니다.
+
+#### 개념 — Handoff는 요약이 아니라 상태 전달이다
+
+좋은 handoff는 이전 세션을 설명하는 글이 아니라, 저장소 상태·검증 증거·남은 판단을 다음 세션이 다시 확인할 수 있게 넘기는 checkpoint입니다.
+
+| 상태 | 넘길 내용 |
+| --- | --- |
+| 저장소 상태 | branch, HEAD, 변경 파일, 커밋 여부 |
+| 검증 상태 | 실행한 검사와 결과, 실행하지 않은 검사 |
+| 판단 상태 | 완료·미완료, 사람이 결정할 항목, 다음 세션의 첫 행동 |
+
+작업 내용만 요약하면 다음 세션은 현재 상태와 남은 판단을 다시 조사해야 합니다. 완료된 행동, 검증 증거, 해결되지 않은 blocker와 다음 목표를 함께 남겨야 바로 이어서 시작할 수 있습니다. [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model)
+
+#### 설계 질문
+
+- 완료와 미완료, 현재 브랜치 상태를 어떤 근거로 구분하나요?
+- 다음 입력과 사람이 결정해야 할 항목은 무엇인가요?
+- 다음 세션이 다시 탐색하지 않으려면 첫 행동에 무엇이 있어야 하나요?
+
+#### 실행
+
+```text
+목표: notes/session-handoff.md를 만들고 다음 세션이 바로 이어서 사용할 인계 문서로 완성한다.
+문맥: E1~E2 결과, E3의 JSONL·최종 응답·사후 진단, 현재 branch·HEAD·git status, 실행한 검증과 미실행 검증을 사용한다.
+제약: 새 기준이나 Lab 12 구현 내용을 추가하지 않고, 이번 Lab의 커밋 수를 두 개 이하로 유지하며 앱 코드는 수정하지 않는다.
+완료 조건: `다음 세션의 첫 행동`, `완료`, `미완료`, `현재 브랜치 상태`, `다음 입력`, `사람이 결정해야 할 항목`, `검증 결과` H2가 이 순서로 있고 issue와 plan template 경로가 연결된다.
+```
+
+#### 검증
+
+- [ ] 일곱 H2가 정해진 순서로 있고 `다음 세션의 첫 행동`이 실행 가능한 한 문장으로 가장 먼저 보이는가?
+- [ ] 완료·미완료·현재 브랜치 상태·다음 입력·사람 결정·검증 결과가 구분되는가?
+- [ ] `.github/ISSUE_TEMPLATE/workflow-task.md`와 `docs/templates/implementation-plan.md`가 연결되는가?
+- [ ] 실행한 검증과 실행하지 않은 검증이 구분되는가?
+- [ ] Lab 12 입력이나 구현 결과를 미리 쓰지 않았는가?
+- [ ] Lab 11의 커밋이 두 개 이하이고 `src/`, `tests/`가 v0 상태인가?
+
+E1에서 승인한 정합 수정이 있었다면 첫 커밋으로 묶고, `AGENTS.md`와 handoff는 두 번째 커밋으로 마무리합니다. 정합 수정이 없었다면 커밋 하나만 남깁니다.
+
+```bash
+git add AGENTS.md notes/session-handoff.md
+git commit -m "docs: finalize chapter 2 handoff"
+```
+
+## 4. Self-check
+
+```bash
+node labs/tools/check.mjs --audit-docs 11
+node labs/tools/check.mjs 11
+git status --short
+git diff -- AGENTS.md docs notes .github
+git diff -- src tests
+```
+
+- [ ] 검사기가 handoff 구조와 `src/`, `tests/` 청결을 확인하는가?
+- [ ] 문서 세트 diff에 승인한 연결·중복 정리와 handoff만 있는가?
+- [ ] `src/`, `tests/` diff가 비어 있는가?
+- [ ] E1~E4와 Self-check를 55분 안에 수행할 수 있는가?
+
+## 5. 자주 하는 실수
+
+- 파일 존재만 확인하고 참조 연결은 보지 않거나, 같은 기준을 여러 파일에 남겨 정본을 둘로 만듭니다.
+- 새 세션 검증 중 실제 구현을 허용하거나, 문서를 못 찾았다고 경로를 알려 줘 blind 검증을 깨뜨립니다.
+- handoff를 작업 요약으로만 쓰고 다음 행동을 남기지 않거나, 이번 Lab에서 새 기준 문서를 만듭니다.
+- `AGENTS.md`에 세부 문서 전문을 복제해 원본과 서로 다르게 낡게 만듭니다.
+
+## 6. 다음 lab으로 넘기는 것
+
+Lab 12에는 검증된 기준 문서 세트, 최종화된 root `AGENTS.md`, `notes/session-handoff.md`, Issue와 implementation plan template 경로를 넘깁니다. Lab 12부터 처음으로 승인된 plan에 따라 `src/`와 `tests/`를 변경합니다.
+
+## 7. 참고
+
+- [Build iterative repair loops with Codex](https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex)
+- [Lychee link checking action](https://github.com/lycheeverse/lychee-action)
+- [GitHub CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+- [Backstage catalog graph](https://backstage.io/docs/features/software-catalog/creating-the-catalog-graph/)
+- [Codex memories](https://learn.chatgpt.com/docs/customization/memories)
+- [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
